@@ -5029,7 +5029,7 @@ function renderClubPage(st) {
     }
     const outs = G.filter(k => grp[k].length).map(k => `<div class="cb-pos">${k}</div><div class="cb-list">${grp[k].sort((a, b) => (+a.jersey || 999) - (+b.jersey || 999)).map(a => mtBenchItem({ athlete: a, jersey: a.jersey }, side, st.lg, {})).join('')}</div>`).join('');
     const none = c.roster === undefined ? T.loading : c.roster === null ? T.failed : (ja ? '他の所属選手はいません' : 'None');
-    body += `<div class="mt-sec"><span class="mt-ov">SQUAD</span><h3 class="mt-h">${lines.length ? (ja ? 'その他の所属選手' : 'Other squad players') : (ja ? '所属選手' : 'Squad')}</h3>${outs || `<div class="mt-note">${none}</div>`}</div>`;
+    body += `<div class="mt-sec"><span class="mt-ov">SQUAD</span><h3 class="mt-h">${ja ? '所属選手' : 'Squad players'}</h3>${outs || `<div class="mt-note">${none}</div>`}</div>`;
   }
   const wrap = document.getElementById('clubWrap'), html = `${back}${hero}${body}`;
   if (wrap._h !== html) { wrap.innerHTML = html; wrap._h = html; }
