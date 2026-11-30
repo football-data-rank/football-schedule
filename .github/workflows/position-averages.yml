@@ -27,11 +27,14 @@ jobs:
       - name: Build player index for search
         continue-on-error: true   # 検索用の一覧が作れなくても、他の計算結果は保存する
         run: python tools/player_index.py
+      - name: Count recent form for the standings
+        continue-on-error: true
+        run: python tools/team_form.py
       - name: Save the result
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/position-averages.json data/goal-feet.json data/players.json
+          git add data/position-averages.json data/goal-feet.json data/players.json data/team-form.json
           if git diff --cached --quiet; then
             echo "no change"
           else

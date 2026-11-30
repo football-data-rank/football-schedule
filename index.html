@@ -521,6 +521,13 @@
     .stnd-d   { color: #94a3b8; font-weight: 600; }
     .stnd-l   { color: #ef4444; font-weight: 700; }
     .stnd-pts { width: 42px; text-align: center; font-size: 14px; font-weight: 800; color: var(--indigo); font-variant-numeric: tabular-nums; }
+    /* 直近5試合：左が古く右が新しい。後から埋めるので幅を先に取っておく */
+    .tbl.stnd .stnd-form { width: 108px; min-width: 108px; padding-left: 8px; padding-right: 8px; text-align: center; white-space: nowrap; line-height: 0; }
+    .tbl.stnd th.stnd-form { line-height: inherit; }
+    .fm { display: inline-block; width: 16px; height: 16px; margin: 0 1px; vertical-align: middle; background: center / 16px no-repeat; }
+    .fm.W { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%2316a34a'/%3E%3Cpath d='M4.6 8.3 7 10.7l4.5-5' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .fm.L { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23dc2626'/%3E%3Cpath d='M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .fm.D { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%2394a3b8'/%3E%3Cpath d='M5 8h6' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
     .stnd-gd  { width: 42px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
     /* ─── Bubbles ─── */
     @keyframes riseUp {
@@ -900,7 +907,7 @@
 
 <!-- ══ 各リーグ順位ページ ══ -->
 <div id="standingsPage" style="display:none">
-  <div class="filter-bar" id="cupSubFilter" style="visibility:hidden">
+  <div class="filter-bar" id="cupSubFilter" style="display:none">
     <button class="ftab active" data-sub="league">リーグフェーズ</button>
     <button class="ftab" data-sub="knockout">ノックアウトステージ</button>
   </div>
@@ -1008,6 +1015,7 @@ const T = {
   gfCol:       LANG==='ja' ? '得'                   : 'GF',
   gaCol:       LANG==='ja' ? '失'                   : 'GA',
   gdCol:       LANG==='ja' ? '差'                   : 'GD',
+  formCol:     LANG==='ja' ? '直近5試合'            : 'Last 5',
   goals:       LANG==='ja' ? '得点'                 : 'Goals',
   assists:     LANG==='ja' ? 'アシスト'             : 'Assists',
   player:      LANG==='ja' ? '選手'                 : 'Player',
@@ -2058,6 +2066,7 @@ function dayLabel(dateStr) {
 /* ════════════════════════════════════════
    ① 試合日程 — 取得・描画
 ════════════════════════════════════════ */
+const playedOut = t => t?.completed === true && !/POSTPONED|CANCELED|ABANDONED|SUSPENDED/.test(t.name || '');   // 最後まで行われた試合
 function parseEvent(ev, lg) {
   const comp = ev.competitions?.[0];
   if (!comp) return null;
@@ -2089,6 +2098,7 @@ function parseEvent(ev, lg) {
     state, clock: comp.status?.displayClock || '',
     period: comp.status?.period ?? null, fetchedAt: Date.now(),   // ライブの経過時間を取得後も進めるため
     half: stType.name === 'STATUS_HALFTIME',   // ハーフタイム中は分数を進めない
+    played: playedOut(stType), slug: ev.season?.slug || '',   // 順位表の直近5試合用
     lgCode: lg.code, homeId: home.id ?? null, awayId: away.id ?? null,   // ライブ照合(verifyLive)用
     // 英語表示のスマホ幅で長い名前を収めるためのESPN公式短縮名・略号（日本語表示では未使用）
     homeShort: home.team?.shortDisplayName || null, awayShort: away.team?.shortDisplayName || null,
@@ -2374,7 +2384,7 @@ async function verifyLive() {
       const type = st.type || {};
       const upd = { ...m, state: type.completed === true ? 'post' : (type.state || m.state),
                     clock: st.displayClock || m.clock, period: st.period ?? m.period, fetchedAt: Date.now(),
-                    half: type.name === 'STATUS_HALFTIME' };
+                    half: type.name === 'STATUS_HALFTIME', played: playedOut(type) };
       if (hs?.displayValue != null && as?.displayValue != null) { upd.homeScore = hs.displayValue; upd.awayScore = as.displayValue; }
       if (applyMonotonic(upd) === upd &&
           (upd.state !== m.state || upd.homeScore !== m.homeScore || upd.awayScore !== m.awayScore || upd.clock !== m.clock)) changed = true;
@@ -2821,6 +2831,67 @@ function pinStandingsCols() {
 }
 window.addEventListener('resize', () => requestAnimationFrame(pinStandingsCols));
 
+/* ── 順位表の「直近5試合」──
+   毎晩作る data/team-form.json（全リーグ分で数KB）に、その後に終わった試合を日程表のデータから足す。
+   順位表の試合数より少ない（取りこぼしがある）時だけ、月ごとの試合結果をESPNから読んで数え直す。
+   順位表を先に出し、マークは後から欄に入れる（表は作り直さない） */
+const FORM_URL = /^(localhost|127\.)/.test(location.hostname) ? 'data/team-form.json' : 'https://raw.githubusercontent.com/football-data-rank/football-schedule/main/data/team-form.json';
+let _formP = null;
+const formFresh = {};   // 数え直した結果（リーグごと）
+function loadForm() {
+  if (!_formP) _formP = fetchJson(FORM_URL, { retries: 1, fresh: false }).then(d => d.leagues || {}).catch(() => { _formP = null; return {}; });
+  return _formP;
+}
+const formCounts = (lg, slug) => /^uefa\./.test(lg) ? slug === 'league-phase' : !/play/.test(slug || '');   // 順位表に数える試合か
+// { クラブID: { n: 試合数, r: [[試合ID, 'W'|'D'|'L'], …古い順] } }
+function mergeForm(lg, base) {
+  const out = {};
+  for (const [tid, [n, str]] of Object.entries(base || {})) out[tid] = { n, r: str.split(',').filter(Boolean).map(x => [x.slice(0, -1), x.slice(-1)]) };
+  const recent = [...(lastSchedByLeague[lg] || []), ...(farByLeague[lg] || [])].map(m => matchBest[m.id] || m)
+    .filter(m => m.state === 'post' && m.played && formCounts(lg, m.slug)).sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate));
+  for (const m of recent) for (const [tid, a, b] of [[m.homeId, +m.homeScore, +m.awayScore], [m.awayId, +m.awayScore, +m.homeScore]]) {
+    const t = out[tid] = out[tid] || { n: 0, r: [] };
+    if (t.r.some(x => x[0] === String(m.id))) continue;
+    t.n++;
+    t.r.push([String(m.id), a > b ? 'W' : a < b ? 'L' : 'D']);
+  }
+  return out;
+}
+async function recountForm(lg, entries) {
+  const acc = {}, d = new Date();
+  // 今月から1か月ずつさかのぼり、全クラブの5試合がそろったら止める（最大4か月）
+  for (let i = 0; i < 4; i++) {
+    const ym = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1)).toISOString().slice(0, 7).replace('-', '');
+    const j = await fetchJson(`${ESPN_SCHED}/${lg}/scoreboard?dates=${ym}&limit=300`, { retries: 1 });
+    for (const e of j.events || []) {
+      const c = e.competitions?.[0], [x, y] = c?.competitors || [];
+      if (!x || !y || !playedOut(c.status?.type) || !formCounts(lg, e.season?.slug)) continue;
+      for (const [p, q] of [[x, y], [y, x]]) (acc[p.id] = acc[p.id] || []).push([String(e.id), +p.score > +q.score ? 'W' : +p.score < +q.score ? 'L' : 'D', e.date]);
+    }
+    if (entries.every(e => (acc[e.tid] || []).length >= Math.min(5, e.gp))) break;
+  }
+  return Object.fromEntries(Object.entries(acc).map(([t, r]) => [t, { n: 99, r: r.sort((a, b) => new Date(a[2]) - new Date(b[2])) }]));
+}
+async function fillForm(lg) {
+  const entries = (standingsCache[lg] || []).filter(e => e.tid);
+  if (!entries.length) return;
+  const put = form => {
+    if (activeStandCode !== lg) return;   // 待っている間に別のリーグに変わった
+    document.querySelectorAll('#standingsWrap td[data-form]').forEach(td => {
+      const r = (form[td.dataset.form]?.r || []).slice(-5).map(x => x[1]);
+      const html = r.map(x => `<i class="fm ${x}"></i>`).join('');
+      if (td._h !== html) { td.innerHTML = html; td._h = html; td.setAttribute('aria-label', r.map(x => LANG === 'ja' ? { W: '勝', D: '分', L: '負' }[x] : x).join(' ')); }
+    });
+  };
+  const form = mergeForm(lg, (await loadForm())[lg]);
+  if (entries.every(e => (form[e.tid]?.n || 0) >= e.gp)) { put(form); return; }
+  if (!formFresh[lg] || Date.now() - formFresh[lg].at > 10 * 60000) {
+    const f = await recountForm(lg, entries).catch(() => null);
+    if (f) formFresh[lg] = { at: Date.now(), f };
+  }
+  put(formFresh[lg]?.f || form);
+}
+
 /* ── 順位表 HTML 生成（文字列を返す） ── */
 function buildStandingsHtml(entries, lname, subtitle) {
   if (!entries.length) return '';
@@ -2839,7 +2910,7 @@ function buildStandingsHtml(entries, lname, subtitle) {
       ? `<span class="admin-name" data-en="${attr(e.teamEn)}" data-type="team" title="クリックで編集">${esc(displayName)}</span>`
       : esc(displayName)) + `</span>`;
     // 列の並び: 勝ち点 → 試合数 → 勝 → 分 → 敗 → 得点 → 失点 → 得失点
-    return `<tr>${zbar}<td class="stnd-rank">${e.rank}</td><td class="stnd-team"><span class="stnd-team-inner">${logo}${teamName}</span></td><td class="stnd-pts">${e.pts}</td><td class="stnd-num">${e.gp}</td><td class="stnd-num stnd-w">${e.w}</td><td class="stnd-num stnd-d">${e.d}</td><td class="stnd-num stnd-l">${e.l}</td><td class="stnd-num">${e.gf}</td><td class="stnd-num">${e.ga}</td><td class="stnd-gd" style="color:${gdColor};font-weight:700">${gdNum}</td></tr>`;
+    return `<tr>${zbar}<td class="stnd-rank">${e.rank}</td><td class="stnd-team"><span class="stnd-team-inner">${logo}${teamName}</span></td><td class="stnd-pts">${e.pts}</td><td class="stnd-num">${e.gp}</td><td class="stnd-num stnd-w">${e.w}</td><td class="stnd-num stnd-d">${e.d}</td><td class="stnd-num stnd-l">${e.l}</td><td class="stnd-num">${e.gf}</td><td class="stnd-num">${e.ga}</td><td class="stnd-gd" style="color:${gdColor};font-weight:700">${gdNum}</td><td class="stnd-form" data-form="${attr(e.tid || '')}"></td></tr>`;
   }).join('');
   return `
     <div class="sec-head"><button id="leagueTriggerBtn" class="sec-title">${esc(lname)} ▼</button>${cntHtml}</div>
@@ -2853,6 +2924,7 @@ function buildStandingsHtml(entries, lname, subtitle) {
         <th class="c">${T.pCol}</th><th class="c">${T.wCol}</th><th class="c">${T.dCol}</th><th class="c">${T.lCol}</th>
         <th class="c">${T.gfCol}</th><th class="c">${T.gaCol}</th>
         <th class="c">${T.gdCol}</th>
+        <th class="c stnd-form">${T.formCol}</th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>
@@ -3047,7 +3119,7 @@ let activeCupCode = '';
 function buildCupSubFilter(code) {
   activeCupCode = code;
   const bar = document.getElementById('cupSubFilter');
-  bar.style.visibility = '';
+  bar.style.display = '';
   bar.querySelectorAll('.ftab').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.sub === activeCupSub);
     btn.onclick = () => {
@@ -3066,6 +3138,7 @@ function renderCupPage(entries, koRounds, lname) {
     const html = buildStandingsHtml(entries, lname, 'リーグフェーズ');
     wrap.innerHTML = html || `<div class="state"><span class="ico">📋</span>${LANG==='ja'?'リーグフェーズのデータがありません':'No league phase data'}</div>`;
     pinStandingsCols();
+    fillForm(activeCupCode);
   } else {
     const html = buildKnockoutHtml(koRounds);
     wrap.innerHTML = html || `<div class="state"><span class="ico">🏆</span>${LANG==='ja'?'ノックアウトステージのデータがありません':'No knockout data'}</div>`;
@@ -3119,7 +3192,7 @@ async function loadCupPage(code, showLoader = true) {
 async function loadStandings(code, showLoader = true) {
   shownStandCode = code;
   if (CUP_KO_CODES.has(code)) { await loadCupPage(code, showLoader); return; }
-  document.getElementById('cupSubFilter').style.visibility = 'hidden';
+  document.getElementById('cupSubFilter').style.display = 'none';   // 国内リーグでは段ごと消す（場所だけ残すと上に空白ができる。2026-11-30 ユーザー指示）
   const wrap = document.getElementById('standingsWrap');
   if (standingsCache[code]) { renderStandings(standingsCache[code], code); return; }
   if (showLoader) showStandTableLoading(code, '📊');
@@ -3139,6 +3212,7 @@ function renderStandings(entries, code) {
   if (!entries.length) { wrap.innerHTML = `<div class="state"><span class="ico">📋</span>${LANG==='ja'?'データがありません':'No data available'}</div>`; return; }
   wrap.innerHTML = buildStandingsHtml(entries, lname);
   pinStandingsCols();
+  fillForm(code);
   refitSoon();
   prefetchStandings();
 }
