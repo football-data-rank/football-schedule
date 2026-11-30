@@ -142,6 +142,24 @@
       white-space: nowrap;
     }
     .pnav:hover  { color: #a5b4fc; }
+    /* 選手名検索：メニューの右端のボタン。押すとメニューの段が検索窓になる */
+    #searchBtn { margin-left: auto; align-self: center; flex-shrink: 0; }
+    #searchBar { display: none; flex: 1; align-items: center; gap: 8px; min-width: 0; }
+    #pageNav.searching > .pnav, #pageNav.searching > #searchBtn { display: none !important; }
+    #pageNav.searching > #searchBar { display: flex; }
+    #searchInput { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border: 1px solid #334155; border-radius: 8px; background: #1e293b; color: #fff; font: inherit; font-size: 16px; outline: none; -webkit-appearance: none; }   /* 16px未満だとiPhoneが勝手に拡大する */
+    #searchInput::placeholder { color: #64748b; }
+    #searchInput::-webkit-search-cancel-button { display: none; }
+    #searchCancel { flex-shrink: 0; background: none; border: none; color: #a5b4fc; font: inherit; font-size: 13px; font-weight: 700; padding: 8px 2px; cursor: pointer; white-space: nowrap; }
+    #searchPage { font-family: 'M PLUS 1p', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .sr-box { background: var(--white); border-radius: 18px; padding: 4px 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.06); }
+    .sr-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; min-height: 50px; border-top: 1px solid #eef1f5; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .sr-row:first-child { border-top: none; }
+    .sr-row img { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+    .sr-row > span { min-width: 0; }
+    .sr-row b { display: block; font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+    .sr-row small { display: block; font-size: 12px; color: #64748b; line-height: 1.3; }
+    .sr-note { font-size: 12px; color: #475569; text-align: center; padding: 14px 0; }   /* 枠に入れない（入力欄がもう1つあるように見えるため） */
     .pnav.active { color: #fff; border-bottom-color: var(--indigo); font-weight: 700; }
 
     /* ─── Secondary filter bar ─── */
@@ -269,7 +287,7 @@
     #scorersPage { font-family: 'BIZ UDPMincho', serif; }
     /* ─── 試合情報ページ（試合日程で行をタップ）。見た目は選手ページと同じ海外風 ─── */
     .tbl.sched tbody tr[data-mid] { cursor: pointer; }
-    #matchPage { font-family: 'M PLUS 1p', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    #matchPage, #clubPage { font-family: 'M PLUS 1p', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
     .mt-hero { color: #fff; border-radius: 18px; padding: 16px 12px 18px; text-align: center;
       background: repeating-linear-gradient(115deg, rgba(255,255,255,0.035) 0 14px, rgba(255,255,255,0) 14px 28px), linear-gradient(135deg, #0b1220 0%, #14223a 50%, #1f3d66 100%); box-shadow: 0 8px 24px rgba(11,18,32,0.25); }
     .mt-meta { font-size: 12px; font-weight: 700; opacity: .78; letter-spacing: .04em; }
@@ -323,6 +341,12 @@
     .mt-in { color: #16a34a; font-weight: 800; } .mt-outt { color: #ef4444; font-weight: 800; }
     .mt-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 12px; color: #334155; margin-top: 12px; }
     .mt-legend i { font-style: normal; display: inline-block; min-width: 18px; text-align: center; margin-right: 4px; }
+    .pl-tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* スタメン・ベンチの選手（押すと選手ページ） */
+    .cb-hero { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .cb-name { font-size: 20px; font-weight: 800; line-height: 1.25; }
+    .cb-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    .cb-list > div { padding: 9px 0; border-top: 1px solid #eef1f5; min-height: 42px; }
+    .cb-pos { font-size: 12px; font-weight: 800; color: #2563eb; margin: 10px 0 4px; }
     .mt-note { font-size: 13px; color: var(--muted); padding: 6px 0; }
     /* 得点ランキング：背景は全行白（交互の青は不要とユーザー指示 2026-10-22） */
     .tbl.scorers tbody tr, .tbl.scorers tbody tr:nth-child(even) { background: var(--white); }
@@ -485,6 +509,7 @@
     .zb-fill { width: 4px; }
     .stnd-rank { width: 28px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); }
     .stnd-team { font-size: 13px; font-weight: 500; white-space: nowrap; }
+    .st-nm[data-tid] { cursor: pointer; padding: 6px 0; margin: -6px 0; -webkit-tap-highlight-color: transparent; }   /* 押せる範囲だけ上下に広げる（行の高さは変わらない） */
     .stnd-team-inner { display: flex; align-items: center; gap: 6px; }
     .scorer-name-inner { display: flex; align-items: center; gap: 7px; }   /* 得点ランキング：クラブのマーク＋選手名 */
     .stnd-badge { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
@@ -847,6 +872,8 @@
   <button class="pnav"        data-page="standings">各リーグ順位</button>
   <button class="pnav"        data-page="scorers">得点ランキング</button>
   <button class="pnav" data-page="edit" id="editNavBtn" style="display:none">名前編集</button>
+  <button class="hbtn" id="searchBtn" title="選手名検索" aria-label="選手名検索"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+  <form id="searchBar" action="#"><input type="search" id="searchInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" id="searchCancel"></button></form>
 </div>
 
 <!-- 国フィルター ドロップダウン -->
@@ -894,9 +921,19 @@
   <div class="wrap" id="matchWrap"></div>
 </div>
 
-<!-- ══ 選手ページ（得点ランキングで選手名をタップ） ══ -->
+<!-- ══ クラブページ（順位表でクラブ名をタップ） ══ -->
+<div id="clubPage" style="display:none">
+  <div class="wrap" id="clubWrap"></div>
+</div>
+
+<!-- ══ 選手ページ（得点ランキング・スタメン・ベンチの選手名をタップ） ══ -->
 <div id="playerPage" style="display:none">
   <div class="wrap" id="playerWrap"></div>
+</div>
+
+<!-- ══ 選手名検索ページ ══ -->
+<div id="searchPage" style="display:none">
+  <div class="wrap" id="searchWrap"></div>
 </div>
 
 <!-- ══ 名前編集ページ ══ -->
@@ -1800,6 +1837,12 @@ let activePage          = 'schedule';
 let activeCountry       = 'all';
 let activeStandCode     = STANDINGS_LEAGUES[0].code;
 let activeScorersCode   = SCORERS_LEAGUES[0].code;
+let shownStandCode = '', shownScorersCode = '';   // 今その画面に出ている（読み込み中の）リーグ
+// 順位表と得点ランキングは同じリーグを見る：片方で選んだら、もう片方もそのリーグにする
+function setLeague(code) {
+  if (STANDINGS_LEAGUES.some(l => l.code === code)) activeStandCode = code;
+  if (SCORERS_LEAGUES.some(l => l.code === code))   activeScorersCode = code;
+}
 let activeScorersTab    = 'goals';
 let allMatches          = [];
 let lastSchedByLeague   = {};   // リーグ別・直近の取得成功データ（一部リーグの取得失敗時に試合を消さない）
@@ -2513,7 +2556,7 @@ function parseStandings(data) {
       rank:   Math.round(s.rank||0),
       team:   teamNameJa(e.team?.displayName || e.team?.shortDisplayName || '?'),
       teamEn: e.team?.displayName || e.team?.shortDisplayName || '?',
-      logo:   e.team?.logos?.[0]?.href || null,
+      logo:   e.team?.logos?.[0]?.href || null, tid: e.team?.id ? String(e.team.id) : '',
       gp: Math.round(s.gamesPlayed||0), w: Math.round(s.wins||0),
       d:  Math.round(s.ties||0),        l: Math.round(s.losses||0),
       gf: Math.round(s.pointsFor||0),   ga: Math.round(s.pointsAgainst||0),
@@ -2792,7 +2835,7 @@ function buildStandingsHtml(entries, lname, subtitle) {
     const gdNum    = e.gd > 0 ? `+${e.gd}` : String(e.gd);
     const gdColor  = e.gd > 0 ? '#16a34a' : e.gd < 0 ? '#ef4444' : '#94a3b8';
     const displayName = fitTeamName(e.team);
-    const teamName = `<span class="st-nm">` + ((adminMode && e.teamEn)
+    const teamName = `<span class="st-nm"${e.tid ? ` data-tid="${attr(e.tid)}"` : ''}>` + ((adminMode && e.teamEn)
       ? `<span class="admin-name" data-en="${attr(e.teamEn)}" data-type="team" title="クリックで編集">${esc(displayName)}</span>`
       : esc(displayName)) + `</span>`;
     // 列の並び: 勝ち点 → 試合数 → 勝 → 分 → 敗 → 得点 → 失点 → 得失点
@@ -3069,10 +3112,12 @@ async function loadCupPage(code, showLoader = true) {
   const koRounds = koRes.status === 'fulfilled' ? parseKnockoutEvents(koRes.value) : [];
   standingsCache[code] = entries;
   koCache[code]        = koRounds;
+  if (activeStandCode !== code) return;   // 待っている間に別のリーグに変わっていたら、上書きしない
   renderCupPage(entries, koRounds, lname);
 }
 
 async function loadStandings(code, showLoader = true) {
+  shownStandCode = code;
   if (CUP_KO_CODES.has(code)) { await loadCupPage(code, showLoader); return; }
   document.getElementById('cupSubFilter').style.visibility = 'hidden';
   const wrap = document.getElementById('standingsWrap');
@@ -3084,7 +3129,7 @@ async function loadStandings(code, showLoader = true) {
     if (activeStandCode === code) renderStandings(standingsCache[code], code);
     prefetchStandings();
   } catch(e) {
-    wrap.innerHTML = `<div class="state"><span class="ico">⚠️</span>${T.failed}: ${esc(e.message)}</div>`;
+    if (activeStandCode === code) wrap.innerHTML = `<div class="state"><span class="ico">⚠️</span>${T.failed}: ${esc(e.message)}</div>`;
   }
 }
 
@@ -3245,6 +3290,7 @@ function fetchScorersOnce(code) {
 const isActiveScorers = code => activePage === 'scorers' && activeScorersCode === code;
 
 async function loadScorers(code, showLoader = true) {
+  shownScorersCode = code;
   setTimeout(() => { preloadPlayerFonts(); loadPosAvg(); }, 2500);   // 選手ページ用の文字と平均データを先読み（表示が落ち着いてから）
   const wrap = document.getElementById('scorersWrap');
   if (scorersCache[code]) {
@@ -3474,7 +3520,7 @@ function buildLeagueFilter() {
     ).join('');
     menu.querySelectorAll('.country-opt').forEach(opt => {
       opt.onclick = () => {
-        activeStandCode = opt.dataset.code;
+        setLeague(opt.dataset.code);
         overlay.style.display = 'none';
         loadStandings(activeStandCode);
       };
@@ -3496,7 +3542,7 @@ function buildScorersFilter() {
     ).join('');
     menu.querySelectorAll('.country-opt').forEach(opt => {
       opt.onclick = () => {
-        activeScorersCode = opt.dataset.code;
+        setLeague(opt.dataset.code);
         overlay.style.display = 'none';
         loadScorers(activeScorersCode);
       };
@@ -3889,7 +3935,39 @@ const POS_ABBR = { Goalkeeper: 'GK', Defender: 'DF', Midfielder: 'MF', Forward: 
 const PL_STORE_KEY = 'playerStoreV7';   // V7: 空中戦(試合ごと)を追加(10/22)。   // V6: 追加の比較項目と豆知識(10/22)。   // V5: 1試合平均・カード比較用の数字を追加(10/22)。   // V3: 個人成績・試合ごとの表をスポーツナビ再現版の作りに戻した / V4: 平均との比較用の数字を追加(10/22)
 const PL_STORE_MAX_AGE = 24 * 60 * 60 * 1000;
 const playerMem = {};
-let playerReturnY = 0;
+// 重ねて開くページ（試合・クラブ・選手・検索）。どれも「戻る」で開いた元に戻る
+const OVERLAYS = new Set(['match', 'club', 'player', 'search']);
+let basePage = 'schedule', baseReturnY = 0;   // 開いた元のページと、その時のスクロール位置
+let unwinding = false;
+const overlayState = s => s?.player || s?.match || s?.club || s?.search;
+// 履歴に積む。from＝開いた元（重ねて開いた時だけ）、d＝何段目か、y＝その段で見ていた位置、base＝一番下のページ
+function pushOverlay(stt, hash) {
+  const cur = history.state, on = OVERLAYS.has(activePage) && overlayState(cur);
+  stt.base = basePage;
+  if (on) {
+    Object.assign(stt, { from: activePage, d: (cur.d || 1) + 1 });
+    history.replaceState({ ...cur, y: window.scrollY }, '', location.href);
+  }
+  if (!on && overlayState(cur)) history.replaceState(stt, '', hash);
+  else history.pushState(stt, '', hash);
+}
+function keepScroll() { if (!OVERLAYS.has(activePage)) baseReturnY = window.scrollY; }   // 開く前に、今のスクロール位置を控える
+function closeOverlay() {
+  if (/^#(player|match|club|search)\b/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  showPage(basePage);
+  requestAnimationFrame(() => window.scrollTo(0, baseReturnY));
+}
+function overlayBack() { if (overlayState(history.state) && !history.state.direct) history.back(); else closeOverlay(); }
+window.addEventListener('popstate', ev => {
+  const s = ev.state;
+  if (unwinding) { unwinding = false; history.replaceState(null, '', location.pathname + location.search); return; }
+  if (s?.player) openPlayerPage(s.player.id, s.player.lg, false, { tid: s.player.tid });
+  else if (s?.match) openMatchPage(s.match.id, s.match.lg, false);
+  else if (s?.club) openClubPage(s.club.tid, s.club.lg, false);
+  else if (s?.search) openSearchPage(false);
+  else { if (OVERLAYS.has(activePage)) closeOverlay(); return; }
+  if (s.y) requestAnimationFrame(() => window.scrollTo(0, s.y));   // 見ていた位置に戻す
+});
 let playerSeq = 0;   // 別の選手を開き直した時に、前の選手の遅れて届いたデータで上書きしないため
 
 // 選手ページの「大会別の成績」に出てくる、日程表に無い大会の日本語名
@@ -4161,7 +4239,7 @@ function renderPlayerPage(st) {
   curPlayerSt = st;
   const ja = LANG === 'ja';
   const wrap = document.getElementById('playerWrap');
-  const back = `<button class="pl-back" id="playerBackBtn">← ${ja ? '得点ランキング' : 'Top Scorers'}</button>`;
+  const back = `<button class="pl-back" id="playerBackBtn"></button>`;
   const wait = `<div class="pl-wait">${T.loading}</div>`;
   const prof = st.prof;
   const nameEn = prof?.nameEn || st.nameEn || '';
@@ -4241,6 +4319,9 @@ function renderPlayerPage(st) {
   }
   const lgName = compLabel(st.lg);
 
+  // 戻るボタンの行き先（開いた元）
+  const from = history.state?.from;
+  const backTxt = '← ' + (from === 'match' ? (ja ? '試合情報' : 'Match') : from === 'club' ? (ja ? 'クラブ' : 'Club') : from === 'search' ? (ja ? '検索' : 'Search') : (ja ? '得点ランキング' : 'Top Scorers'));
   // データが届くたびにページ全体を作り直すと、名前・クラブのマーク・プロフィールがちらついて見えたので、
   // 中身が変わった部分だけを差し替える（見た目は変えない）
   const key = `${st.lg}:${st.id}`;
@@ -4248,6 +4329,7 @@ function renderPlayerPage(st) {
     wrap.innerHTML = `${back}<div id="plHero"></div><div id="plProf"></div><div id="plSeason"></div><div id="plCareer"></div>`;
     wrap.dataset.pk = key;
   }
+  document.getElementById('playerBackBtn').textContent = backTxt;
   // 描き直しの前に、試合一覧の位置(下端からの距離)とチームのタブの横位置を控えておく
   const oldLog = document.getElementById('plLog');
   const logFromEnd = oldLog ? oldLog.scrollHeight - oldLog.scrollTop : 0;
@@ -4408,13 +4490,8 @@ function preloadPlayerFonts(extra = '') {
 }
 
 async function openPlayerPage(id, lg, push = true, hint = {}) {
-  if (activePage !== 'player') playerReturnY = window.scrollY;
-  if (push) {
-    const stt = { player: { id, lg, tid: hint.tid || '' } };
-    // すでに選手・試合の履歴の上にいる時は積まずに置き換える（戻ると必ず元のページに戻る）
-    if (history.state?.player || history.state?.match) history.replaceState(stt, '', `#player-${lg}-${id}`);
-    else history.pushState(stt, '', `#player-${lg}-${id}`);
-  }
+  keepScroll();
+  if (push) pushOverlay({ player: { id, lg, tid: hint.tid || '' } }, `#player-${lg}-${id}`);
   showPage('player');
   window.scrollTo(0, 0);
   const seq = ++playerSeq;
@@ -4467,12 +4544,6 @@ async function openPlayerPage(id, lg, push = true, hint = {}) {
     if (seq === playerSeq) { st.done = true; if (activePage === 'player') renderPlayerPage(st); }
   }
 }
-function closePlayerPage() {
-  // アドレスに #player- が残っていたら消す（残ると、次に開いた時や再読み込みで前の選手が出てしまう）
-  if (/^#player-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
-  showPage('scorers');
-  requestAnimationFrame(() => window.scrollTo(0, playerReturnY));
-}
 document.addEventListener('click', e => {
   const link = e.target.closest('.pl-link');
   if (link && activePage === 'scorers') {
@@ -4480,15 +4551,150 @@ document.addEventListener('click', e => {
     openPlayerPage(link.dataset.pid, link.dataset.lg, true, { tid: link.dataset.tid, name: link.dataset.name, logo: link.dataset.logo });
     return;
   }
-  if (e.target.closest('#playerBackBtn')) {
-    if (history.state?.player) history.back(); else closePlayerPage();
+  const tap = e.target.closest('.pl-tap');
+  if (tap && (activePage === 'match' || activePage === 'club' || activePage === 'search')) { tapPlayer(tap.dataset); return; }
+  if (e.target.closest('#playerBackBtn')) overlayBack();
+});
+// スタメン・ベンチの選手。5大リーグ・CL・EL以外（国内カップ・代表戦など）の試合では、その大会の成績はほとんど無いので、
+// 選手の所属リーグを調べてそのリーグの成績を開く。分からない時は試合の大会のまま
+const playerLgMem = {};
+/* ── 選手名検索 ──
+   5大リーグとCL・ELのクラブの登録選手（data/players.json、毎晩更新）から探し、載っていない選手はESPNの検索で補う。
+   一覧は検索を開いた時に初めて読む（普段の表示を重くしない）。日本語名は登録済みの名前で探せる */
+const PLAYERS_URL = /^(localhost|127\.)/.test(location.hostname) ? 'data/players.json' : 'https://raw.githubusercontent.com/football-data-rank/football-schedule/main/data/players.json';
+const SEARCH_MAX = 30;
+let _playersP = null, searchSeq = 0, searchT = null;
+// 大文字小文字・アクセント記号・中黒の違いをなくす（ひらがなはカタカナに、半角カナは全角に）
+const FOLD = { 'ø': 'o', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'þ': 'th', 'ı': 'i' };
+function foldName(x) {
+  return String(x || '').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[øłđðßæœþı]/g, c => FOLD[c])
+    .replace(/ヴ([ァィェォ])/g, (m, v) => ({ ァ: 'バ', ィ: 'ビ', ェ: 'ベ', ォ: 'ボ' })[v]).replace(/ヴ/g, 'ブ')
+    .replace(/[・＝=.'’`\-‐－]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+// 読みがな（みとま・クボ）→ ローマ字。漢字で登録されている日本人選手などを、英語名のつづりで探すため。長音の書き方の違い(ou/oo/oh)はそろえる
+const KANA = (() => {
+  const m = {}, put = (ks, rs) => [...ks].forEach((k, i) => { m[k] = rs.split(' ')[i]; });
+  put('アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン', 'a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa o n');
+  put('ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポ', 'ga gi gu ge go za ji zu ze zo da ji zu de do ba bi bu be bo pa pi pu pe po');
+  return m;
+})();
+const longVowel = x => x.replace(/o[uh](?![aeiouy])|oo|ou/g, 'o').replace(/uu/g, 'u');
+function kanaToRomaji(x) {
+  if (!/^[ァ-ヶー ]+$/.test(x)) return '';
+  return longVowel(x.replace(/([キシチニヒミリギジビピ])([ャュョ])/g, (_, c, y) => { const r = KANA[c], v = { ャ: 'a', ュ: 'u', ョ: 'o' }[y]; return /^(sh|ch|j)/.test(r) ? r.slice(0, -1) + v : r.slice(0, -1) + 'y' + v; })
+    .replace(/[ァィゥェォャュョ]/g, '').replace(/ッ(.)/g, (_, c) => (KANA[c] || c)[0] + c).replace(/ー/g, '').replace(/[ァ-ヶ]/g, c => KANA[c] || ''));
+}
+// 日本語名の表記違い（登録名と別の書き方で探されやすいもの）
+const NAME_ALIAS = { 'Kylian Mbappé': 'ムバッペ エムバペ ンバッペ', 'Kevin De Bruyne': 'デ ブルイネ デブルイネ', 'Martin Ødegaard': 'エデゴール', 'Raphinha': 'ラフィーニャ ハフィーニャ' };
+const jaNameOf = en => nameOverrides.players[en] || PLAYER_NAMES_JA[en] || '';
+function loadPlayers() {
+  if (!_playersP) _playersP = fetchJson(PLAYERS_URL, { retries: 1, fresh: false }).then(d => d.players.map(([id, en, tid]) => {
+    const t = d.teams[tid] || ['', ''];
+    return withKeys({ id, en, tid, team: t[0], lg: t[1] });
+  })).catch(() => { _playersP = null; return null; });
+  return _playersP;
+}
+const withKeys = p => ({ ...p, k: ' ' + foldName(p.en), kj: ' ' + foldName(`${jaNameOf(p.en)} ${NAME_ALIAS[p.en] || ''}`), kr: ' ' + longVowel(foldName(p.en)) });
+// どの語も名前に含まれる選手を、語の頭から一致するものを先に
+function searchPlayers(list, q) {
+  const words = foldName(q).split(' ').filter(Boolean);
+  if (!words.length) return [];
+  const tight = words.join('');
+  const score = k => k.length < 2 ? 9
+    : k.slice(1) === words.join(' ') ? 0
+    : words.every(w => (k + ' ').includes(` ${w} `)) ? 0.5   // 姓や名がそのまま一致
+    : words.every(w => k.includes(' ' + w)) ? (k.startsWith(' ' + words[0]) ? 2 : 1)   // 姓の頭 → 名の頭
+    : words.every(w => k.includes(w)) ? 3 : k.replace(/ /g, '').includes(tight) ? 4 : 9;
+  // 読みがな：英語名のどれかの語の頭と一致するもの（短すぎる読みは外国人選手に当たりすぎるので2文字から）
+  const roma = words.map(kanaToRomaji), byKana = tight.length >= 2 && roma.every(Boolean);
+  const kana = k => byKana && (roma.every(w => k.includes(' ' + w)) ? 2 : 9);
+  return list.map(p => [Math.min(score(p.k), score(p.kj), kana(p.kr) || 9), p]).filter(x => x[0] < 9)
+    .sort((a, b) => a[0] - b[0] || (a[1].lg ? 0 : 1) - (b[1].lg ? 0 : 1) || (a[1].kj.length > 1 ? 0 : 1) - (b[1].kj.length > 1 ? 0 : 1) || a[1].en.localeCompare(b[1].en)).map(x => x[1]);
+}
+async function espnPlayers(q) {
+  const d = await fetchJson(`https://site.web.api.espn.com/apis/search/v2?query=${encodeURIComponent(q)}&limit=20&type=player`, { retries: 0, fresh: false, timeout: 6000 }).catch(() => null);
+  return (d?.results || []).filter(r => r.type === 'player').flatMap(r => r.contents || [])
+    .filter(x => x.sport === 'soccer' && /~a:\d+$/.test(x.uid) && !/\.w\.|\.w$|ncaa/.test(x.defaultLeagueSlug || ''))
+    .map(x => ({ id: x.uid.match(/~a:(\d+)$/)[1], en: x.displayName, team: x.subtitle || '', tid: '', lg: '', slug: x.defaultLeagueSlug || '' }));
+}
+function renderSearch(q, rows, note) {
+  const row = p => {
+    const logo = p.tid ? `https://a.espncdn.com/i/teamlogos/soccer/500/${p.tid}.png` : '';
+    const name = LANG === 'ja' ? (jaNameOf(p.en) || p.en) : p.en;
+    const sub = [p.team ? (LANG === 'ja' ? (NATIONAL_TEAMS_JA[p.team] || TEAM_NAMES_JA[p.team] || p.team) : p.team) : '', p.lg ? compLabel(p.lg) : ''].filter(Boolean).join(' ・ ');
+    return `<div class="sr-row pl-tap" data-pid="${attr(p.id)}" data-lg="${attr(p.lg || p.slug || 'all')}" data-tid="${attr(p.tid)}" data-name="${attr(name)}" data-logo="${attr(logo)}">${logo ? `<img src="${attr(logoSm(logo, 64))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}<span><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
+  };
+  const html = (rows.length ? `<div class="sr-box">${rows.map(row).join('')}</div>` : '') + (note ? `<div class="sr-note">${note}</div>` : '');
+  const w = document.getElementById('searchWrap');
+  if (w._h !== html) { w.innerHTML = html; w._h = html; }
+}
+async function runSearch() {
+  const ja = LANG === 'ja', q = document.getElementById('searchInput').value.trim(), seq = ++searchSeq;
+  clearTimeout(searchT);
+  if (!q) { renderSearch(q, [], ja ? '欧州5大リーグ以外の選手も検索していただけます' : 'Not limited to the top five leagues'); return; }
+  const list = await loadPlayers();
+  if (seq !== searchSeq) return;
+  const hit = searchPlayers(list || [], q), rows = hit.slice(0, SEARCH_MAX);
+  const latin = /[a-z]{3}/.test(foldName(q));
+  // 日本語で探した時は、登録済みの日本語名から英語名を引いてESPNで探す（一覧に無い選手だけ）
+  const known = new Set((list || []).map(p => p.en)), w = foldName(q);
+  const ens = latin ? [q] : w.length < 2 ? [] : [...new Set([...Object.keys(PLAYER_NAMES_JA), ...Object.keys(nameOverrides.players)])]
+    .filter(en => !known.has(en) && foldName(jaNameOf(en)).includes(w)).slice(0, 4);
+  const more = ens.length && rows.length < SEARCH_MAX;
+  renderSearch(q, rows, more ? (ja ? '他の選手も探しています…' : 'Searching more players…') : rows.length ? '' : (ja ? '見つかりませんでした' : 'No players found'));
+  if (!more) return;
+  searchT = setTimeout(async () => {   // 入力が止まってからESPNに聞く
+    const ids = new Set((list || []).map(p => p.id));
+    const ext = (await Promise.all(ens.map(espnPlayers))).flat().filter(p => !ids.has(p.id) && ids.add(p.id));
+    if (seq !== searchSeq) return;
+    // 一覧の結果と合わせて並べ直す（「messi」で Messias より Messi を上に）。指が触れている間は動かさない（違う選手を押してしまうため）
+    const add = (latin ? ext : ext.filter(p => ens.includes(p.en))).map(withKeys);
+    const all = searchPlayers([...hit, ...add], q).slice(0, SEARCH_MAX);
+    while (_touching) { await new Promise(r => setTimeout(r, 120)); if (seq !== searchSeq) return; }
+    renderSearch(q, all, all.length ? '' : (ja ? '見つかりませんでした' : 'No players found'));
+  }, 350);
+}
+function openSearchPage(push = true) {
+  keepScroll();
+  if (push) pushOverlay({ search: true }, '#search');
+  showPage('search');
+  window.scrollTo(0, 0);
+  const inp = document.getElementById('searchInput');
+  if (push) { inp.value = ''; inp.focus(); }   // 開いた時だけキーボードを出す（戻ってきた時は出さない）
+  runSearch();
+}
+{
+  const inp = document.getElementById('searchInput');
+  inp.placeholder = LANG === 'ja' ? '選手名を検索' : 'Search players';
+  document.getElementById('searchCancel').textContent = LANG === 'ja' ? 'キャンセル' : 'Cancel';
+  document.getElementById('searchBtn').onclick = () => openSearchPage();
+  document.getElementById('searchCancel').onclick = overlayBack;
+  inp.addEventListener('input', runSearch);
+  document.getElementById('searchBar').addEventListener('submit', e => { e.preventDefault(); inp.blur(); });
+}
+async function tapPlayer({ pid, lg, tid, name, logo }) {
+  let to = { lg, tid };
+  if (!SCORERS_LEAGUES.some(l => l.code === lg) && !/\.\d$/.test(lg)) {
+    if (!playerLgMem[pid]) {
+      const from = activePage;
+      const j = u => fetchJson(u, { retries: 0, timeout: 2500, fresh: false }).catch(() => null);
+      const [a, log] = await Promise.all([j(`${ESPN_CORE}/all/athletes/${pid}`), j(`${ESPN_CORE}/all/athletes/${pid}/statisticslog`)]);
+      if (activePage !== from) return;   // 待っている間に別のページへ移った
+      // 登録上の所属は代表チームになっていることがあるので、出場記録の一番新しいリーグとチームを使う
+      const def = a?.defaultLeague?.$ref?.match(/leagues\/([^/?]+)/)?.[1] || '';
+      const best = (log?.entries || []).map(e => {
+        const [, l, y] = e.season?.$ref?.match(/leagues\/([^/]+)\/seasons\/(\d+)/) || [];
+        return { l, y: +y, t: extractId((e.statistics || []).find(x => x.type === 'team')?.team?.$ref, 'teams') };
+      }).filter(x => /\.\d$/.test(x.l || '') && x.t && x.y >= currentSeason() - 1).sort((x, y) => y.y - x.y || (y.l === def) - (x.l === def))[0];
+      const code = best?.l || def, t = best?.t || extractId(a?.defaultTeam?.$ref, 'teams') || '';
+      if (a) playerLgMem[pid] = /\.\d$/.test(code) && t ? { lg: code, tid: String(t), logo: `https://a.espncdn.com/i/teamlogos/soccer/500/${t}.png` } : { lg, tid };
+    }
+    to = playerLgMem[pid] || to;
+    if (to.lg === 'all') to = { ...to, lg: 'uefa.champions' };   // 検索の一覧でリーグの分からない選手（CL・ELのクラブ）
   }
-});
-window.addEventListener('popstate', ev => {
-  const pl = ev.state?.player;
-  if (pl) openPlayerPage(pl.id, pl.lg, false, { tid: pl.tid });
-  else if (activePage === 'player') closePlayerPage();
-});
+  openPlayerPage(pid, to.lg, true, { tid: to.tid, name, logo: to.logo || logo });
+}
 
 /* ════════════════════════════════════════
    試合情報ページ（試合日程で試合の行をタップすると開く）
@@ -4497,7 +4703,7 @@ window.addEventListener('popstate', ev => {
    iPhoneの「戻る」で日程に戻れるよう、URLの #match-大会-試合ID を履歴に積む
 ════════════════════════════════════════ */
 const matchMem = {};
-let matchSeq = 0, matchTimer = null, matchReturnY = 0;
+let matchSeq = 0, matchTimer = null;
 function txtOn(hex) {   // 背景色に読みやすい文字色（白か濃紺）
   const h = String(hex || '').replace('#', '');
   if (h.length < 6) return '#fff';
@@ -4587,6 +4793,25 @@ function mtIcons(e) {
   return h;
 }
 
+// 押せる選手（スタメン・ベンチ・ベンチ外）。side＝その選手のチーム
+const plTap = (a, side, lg) => a?.id ? ` data-pid="${attr(a.id)}" data-lg="${attr(lg)}" data-tid="${attr(side.id)}" data-name="${attr(mtFull(a))}" data-logo="${attr(side.logo)}"` : '';
+function mtPlayer(r, side, lg, by) {
+  return `<div class="mt-pl${r.athlete?.id ? ' pl-tap' : ''}"${plTap(r.athlete, side, lg)}><div class="mt-shirt" style="--sc:${side.color};--st:${txtOn(side.color)}">${esc(r.jersey || '')}${mtIcons(by[r.athlete?.id])}</div>
+      <div class="mt-nm">${esc(mtShort(r.athlete))}</div></div>`;
+}
+const mtBench = (r, by) => (r?.roster || []).filter(x => !x.starter).sort((x, y) => (by[y.athlete?.id]?.inMin ? 1 : 0) - (by[x.athlete?.id]?.inMin ? 1 : 0));
+function mtBenchItem(x, side, lg, by) {
+  const e = by[x.athlete?.id] || {};
+  const evs = [
+    e.inMin ? `<span class="mt-in">↑ ${esc(e.inMin)}</span>` : '',
+    e.outMin ? `<span class="mt-outt">↓ ${esc(e.outMin)}</span>` : '',
+    e.g ? `<span>⚽${e.g > 1 ? '×' + e.g : ''}</span>` : '', e.og ? '<span>OG</span>' : '',
+    e.a ? `<span>👟${e.a > 1 ? '×' + e.a : ''}</span>` : '',
+    e.rc ? '<span>🟥</span>' : e.yc ? '<span>🟨</span>' : '',
+  ].join('');
+  return `<div${x.athlete?.id ? ' class="pl-tap"' : ''}${plTap(x.athlete, side, lg)}><div class="mt-bench-nm"><b>${esc(x.jersey || '')}</b>${esc(mtFull(x.athlete))}</div>${evs ? `<div class="mt-bench-ev">${evs}</div>` : ''}</div>`;
+}
+
 function renderMatchPage(st) {
   const ja = LANG === 'ja';
   const wrap = document.getElementById('matchWrap');
@@ -4661,8 +4886,7 @@ function renderMatchPage(st) {
   const ro = side => (d.rosters || []).find(r => String(r.team?.id) === side.id) || (d.rosters || []).find(r => r.homeAway === (side === h ? 'home' : 'away'));
   const rh = ro(h), ra = ro(a);
   const lh = lineupLines(rh?.roster, rh?.formation), la = lineupLines(ra?.roster, ra?.formation);
-  const plHtml = (r, side) => `<div class="mt-pl"><div class="mt-shirt" style="--sc:${side.color};--st:${txtOn(side.color)}">${esc(r.jersey || '')}${mtIcons(ev.by[r.athlete?.id])}</div>
-      <div class="mt-nm">${esc(mtShort(r.athlete))}</div></div>`;
+  const plHtml = (r, side) => mtPlayer(r, side, st.lg, ev.by);
   let lineupHtml = '';
   if (lh.length && la.length) {
     // ホームは上（GKが一番上・相手ゴールに向かって下向き。左右は見る側から反転）、アウェーは下（GKが一番下）
@@ -4671,21 +4895,11 @@ function renderMatchPage(st) {
     const bar = (side, r) => `<div class="mt-pteam">${side.logo ? `<img src="${attr(logoSm(side.logo))}" alt="">` : ''}<span>${esc(side.name)}</span>${r?.formation ? `<span class="mt-form">${esc(r.formation)}</span>` : ''}</div>`;
     lineupHtml = `<div class="mt-sec"><span class="mt-ov">LINE-UPS</span><h3 class="mt-h">${ja ? 'スタメン' : 'Starting XI'}</h3>
         <div class="mt-pitch">${bar(h, rh)}<div class="mt-half top">${top}</div><div class="mt-half bot">${bot}</div>${bar(a, ra)}</div>`;
-    const bench = r => (r?.roster || []).filter(x => !x.starter).sort((x, y) => (ev.by[y.athlete?.id]?.inMin ? 1 : 0) - (ev.by[x.athlete?.id]?.inMin ? 1 : 0));
-    const bItem = x => {
-      const e = ev.by[x.athlete?.id] || {};
-      const evs = [
-        e.inMin ? `<span class="mt-in">↑ ${esc(e.inMin)}</span>` : '',
-        e.outMin ? `<span class="mt-outt">↓ ${esc(e.outMin)}</span>` : '',
-        e.g ? `<span>⚽${e.g > 1 ? '×' + e.g : ''}</span>` : '', e.og ? '<span>OG</span>' : '',
-        e.a ? `<span>👟${e.a > 1 ? '×' + e.a : ''}</span>` : '',
-        e.rc ? '<span>🟥</span>' : e.yc ? '<span>🟨</span>' : '',
-      ].join('');
-      return `<div><div class="mt-bench-nm"><b>${esc(x.jersey || '')}</b>${esc(mtFull(x.athlete))}</div>${evs ? `<div class="mt-bench-ev">${evs}</div>` : ''}</div>`;
-    };
+    const bench = r => mtBench(r, ev.by);
+    const bItem = side => x => mtBenchItem(x, side, st.lg, ev.by);
     const bh = bench(rh), ba = bench(ra);
     if (bh.length || ba.length) lineupHtml += `<h4 class="pl-sub-h">${ja ? 'ベンチ' : 'Substitutes'}</h4>
-        <div class="mt-bench"><div class="mt-bench-col">${bh.map(bItem).join('')}</div><div class="mt-bench-col">${ba.map(bItem).join('')}</div></div>`;
+        <div class="mt-bench"><div class="mt-bench-col">${bh.map(bItem(h)).join('')}</div><div class="mt-bench-col">${ba.map(bItem(a)).join('')}</div></div>`;
     lineupHtml += `<div class="mt-legend">
         <span><i>⚽</i>${ja ? 'ゴール' : 'Goal'}</span><span><i>👟</i>${ja ? 'アシスト' : 'Assist'}</span>
         <span><i>OG</i>${ja ? 'オウンゴール' : 'Own goal'}</span><span><i><span class="mt-ic card mt-yc" style="position:static;display:inline-block"></span></i>${ja ? 'イエローカード' : 'Yellow card'}</span>
@@ -4721,11 +4935,8 @@ function openMatchPage(id, lg, push = true) {
   const m = allMatches.find(x => String(x.id) === String(id));
   lg = lg || m?.lgCode;
   if (!lg) return;
-  if (activePage !== 'match') matchReturnY = window.scrollY;
-  if (push) {
-    if (history.state?.player || history.state?.match) history.replaceState({ match: { id, lg } }, '', `#match-${lg}-${id}`);
-    else history.pushState({ match: { id, lg } }, '', `#match-${lg}-${id}`);
-  }
+  keepScroll();
+  if (push) pushOverlay({ match: { id, lg } }, `#match-${lg}-${id}`);
   showPage('match');
   window.scrollTo(0, 0);
   const seq = ++matchSeq;
@@ -4733,43 +4944,138 @@ function openMatchPage(id, lg, push = true) {
   renderMatchPage({ id, lg, m, d: matchMem[id] || null });   // 日程のデータで上部をすぐ出し、詳細は届き次第
   refreshMatch(id, lg, seq);
 }
-function closeMatchPage() {
-  if (/^#match-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
-  showPage('schedule');
-  requestAnimationFrame(() => window.scrollTo(0, matchReturnY));
-}
 document.addEventListener('click', e => {
   const row = e.target.closest('#schedulePage .tbl.sched tbody tr[data-mid]');
   if (row && activePage === 'schedule') { openMatchPage(row.dataset.mid, row.dataset.lg); return; }
-  if (e.target.closest('#matchBackBtn')) {
-    if (history.state?.match) history.back(); else closeMatchPage();
+  if (e.target.closest('#matchBackBtn') || e.target.closest('#clubBackBtn')) { overlayBack(); return; }
+  const nm = e.target.closest('#standingsWrap .st-nm[data-tid]');
+  if (nm && activePage === 'standings' && !e.target.closest('.admin-name')) openClubPage(nm.dataset.tid, shownStandCode);
+});
+
+/* ════════════════════════════════════════
+   クラブページ（順位表でクラブ名をタップ）：直近の試合のスタメン・ベンチと、ベンチ外の選手
+   直近の試合＝リーグ・欧州・国内カップを通して一番新しい試合（親善試合は除く）。スタメンのデータが無い試合は飛ばす。
+   ベンチ外＝ESPNの登録選手のうち、その試合のスタメンにもベンチにも入っていない選手（理由はESPNに無い）
+════════════════════════════════════════ */
+const clubMem = {};
+let clubSeq = 0;
+const CLUB_SKIP_LG = /^club\.|^global\.|friendly|joan_gamper|world_challenge/;
+async function fetchClub(tid, lg, onPart) {
+  const j = u => fetchJson(u, { retries: 1 }).catch(() => null);
+  const sched = code => j(`${ESPN_SCHED}/${code}/teams/${tid}/schedule`);
+  const rosterP = j(`${ESPN_SCHED}/${lg}/teams/${tid}/roster`);
+  const [all, own] = await Promise.all([sched('all'), sched(lg)]);
+  const lists = [[all, ''], [own, lg]];
+  // 全大会の日程が空で返るクラブがある（バイエルン等）。その時は日程表に出す大会を1つずつ見る
+  if (!all?.events?.length) {
+    const codes = SCHEDULE_LEAGUES.map(l => l.code).filter(c => c !== lg && !/^fifa\.|nations/.test(c));
+    lists.push(...await mapPool(codes, 8, async c => [await fetchJson(`${ESPN_SCHED}/${c}/teams/${tid}/schedule`, { retries: 0 }).catch(() => null), c]));
   }
-});
-window.addEventListener('popstate', ev => {
-  const mt = ev.state?.match;
-  if (mt) openMatchPage(mt.id, mt.lg, false);
-  else if (activePage === 'match') closeMatchPage();
-});
+  const cand = {};
+  for (const [d, code] of lists) for (const e of d?.events || []) {
+    const t = e.competitions?.[0]?.status?.type, l = e.league?.slug || code;
+    if ((t?.completed || t?.state === 'in') && l && !CLUB_SKIP_LG.test(l)) cand[e.id] = { id: String(e.id), lg: l, name: e.league?.name || '', t: +new Date(e.date) };
+  }
+  // 日程表が持っている試合（ライブ中や、スタメン発表後の開始直前）も候補にする
+  for (const m of allMatches) {
+    if (String(m.homeId) !== tid && String(m.awayId) !== tid) continue;
+    const t = +new Date(m.utcDate);
+    if ((m.state !== 'pre' || t - Date.now() < 75 * 60000) && !CLUB_SKIP_LG.test(m.lgCode)) cand[m.id] = { id: String(m.id), lg: m.lgCode, name: m.label, t };
+  }
+  const list = Object.values(cand).sort((a, b) => b.t - a.t).slice(0, 5);
+  const out = { ev: null, d: null, side: null, failed: !all && !own };
+  for (const ev of list) {
+    const d = await j(`${ESPN_SCHED}/${ev.lg}/summary?event=${ev.id}`);
+    const side = (d?.rosters || []).find(r => String(r.team?.id) === tid);
+    if ((side?.roster || []).filter(r => r.starter).length >= 11) { Object.assign(out, { ev, d, side }); break; }
+  }
+  onPart(out);
+  return { ...out, roster: (await rosterP)?.athletes || null };
+}
+function renderClubPage(st) {
+  const ja = LANG === 'ja', c = st.c;
+  const back = `<button class="pl-back" id="clubBackBtn">← ${ja ? '順位表' : 'Standings'}</button>`;
+  const ent = Object.values(standingsCache).flat().find(e => e?.tid === st.tid);
+  const cs = c?.d?.header?.competitions?.[0]?.competitors || [];
+  const me = cs.find(x => String(x.team?.id) === st.tid), opp = cs.find(x => x !== me);
+  const side = { id: st.tid, name: ent?.team || teamNameJa(me?.team?.displayName || ''), logo: ent?.logo || `https://a.espncdn.com/i/teamlogos/soccer/500/${st.tid}.png`,
+    color: normColor(me?.team?.color) || '#e2e8f0' };
+  let info = '';
+  if (me && opp) {
+    const when = plDateTime(c.d.header.competitions[0].date), type = c.d.header.competitions[0].status?.type;
+    const started = type?.state !== 'pre';
+    info = `<div class="mt-meta">${ja ? '直近の試合' : 'Latest match'} ・ ${esc(compLabel(c.ev.lg, c.ev.name))} ・ ${esc(when.md)}</div>
+      <div class="mt-status${type?.state === 'in' ? ' live' : ''}" style="margin-top:0">vs ${esc(teamNameJa(opp.team?.displayName || ''))}${started ? ` ${esc(me.score)}-${esc(opp.score)}` : ` ${esc(when.hm)}`}</div>`;
+  }
+  const hero = `<div class="mt-hero cb-hero">${darkLogoImg(side.logo, 160, 'mt-logo')}<div class="cb-name">${esc(side.name)}</div>${info}</div>`;
+  let body;
+  if (!c) body = `<div class="mt-sec"><div class="mt-note">${st.err ? T.failed : T.loading}</div></div>`;
+  else {
+    const ev = c.d ? matchEvents(c.d) : { by: {} };
+    const lines = lineupLines(c.side?.roster, c.side?.formation);
+    // GKが一番下
+    const pitch = lines.slice().reverse().map(l => `<div class="mt-line">${l.map(r => mtPlayer(r, side, st.lg, ev.by)).join('')}</div>`).join('');
+    const bench = mtBench(c.side, ev.by);
+    body = `<div class="mt-sec"><span class="mt-ov">LINE-UP</span><h3 class="mt-h">${ja ? '直近のスタメン' : 'Latest starting XI'}</h3>` + (lines.length
+      ? `<div class="mt-pitch"><div class="mt-pteam"><img src="${attr(logoSm(side.logo))}" alt=""><span>${esc(side.name)}</span>${c.side.formation ? `<span class="mt-form">${esc(c.side.formation)}</span>` : ''}</div><div class="mt-half bot">${pitch}</div></div>
+         ${bench.length ? `<h4 class="pl-sub-h">${ja ? 'ベンチ' : 'Substitutes'}</h4><div class="cb-list">${bench.map(x => mtBenchItem(x, side, st.lg, ev.by)).join('')}</div>` : ''}`
+      : `<div class="mt-note">${c.failed ? T.failed : ja ? 'スタメンのデータがまだありません' : 'No line-up data yet'}</div>`) + `</div>`;
+    // ベンチ外
+    const inSquad = new Set((c.side?.roster || []).map(r => String(r.athlete?.id)));
+    const G = ['GK', 'DF', 'MF', 'FW'], grp = { GK: [], DF: [], MF: [], FW: [] };
+    for (const a of c.roster || []) {
+      if (inSquad.has(String(a.id))) continue;
+      grp[{ G: 'GK', D: 'DF', M: 'MF', F: 'FW' }[a.position?.abbreviation?.[0]] || 'MF'].push(a);
+    }
+    const outs = G.filter(k => grp[k].length).map(k => `<div class="cb-pos">${k}</div><div class="cb-list">${grp[k].sort((a, b) => (+a.jersey || 999) - (+b.jersey || 999)).map(a => mtBenchItem({ athlete: a, jersey: a.jersey }, side, st.lg, {})).join('')}</div>`).join('');
+    const none = c.roster === undefined ? T.loading : c.roster === null ? T.failed : (ja ? '他の所属選手はいません' : 'None');
+    body += `<div class="mt-sec"><span class="mt-ov">SQUAD</span><h3 class="mt-h">${lines.length ? (ja ? 'その他の所属選手' : 'Other squad players') : (ja ? '所属選手' : 'Squad')}</h3>${outs || `<div class="mt-note">${none}</div>`}</div>`;
+  }
+  const wrap = document.getElementById('clubWrap'), html = `${back}${hero}${body}`;
+  if (wrap._h !== html) { wrap.innerHTML = html; wrap._h = html; }
+}
+function openClubPage(tid, lg, push = true) {
+  tid = String(tid);
+  keepScroll();
+  if (push) pushOverlay({ club: { tid, lg } }, `#club-${lg}-${tid}`);
+  showPage('club');
+  window.scrollTo(0, 0);
+  const seq = ++clubSeq, key = `${lg}:${tid}`;
+  const show = (c, err) => { if (seq === clubSeq && activePage === 'club') renderClubPage({ tid, lg, c, err }); };
+  show(clubMem[key] || null);
+  fetchClub(tid, lg, part => { if (!clubMem[key]) show(part); })
+    .then(c => { if ((c.d && c.roster) || !clubMem[key]) clubMem[key] = c; show(clubMem[key]); })
+    .catch(() => { if (!clubMem[key]) show(null, true); });
+}
 
 function showPage(page) {
   // 選手・試合ページを「戻る」以外（上のメニュー等）で離れた時は、その履歴を普通のページの履歴に置き換える
-  if (page !== 'player' && history.state?.player) history.replaceState(null, '', location.pathname + location.search);
-  if (page !== 'match' && history.state?.match) history.replaceState(null, '', location.pathname + location.search);
   if (page === 'edit' && !adminMode) return;   // 管理者以外はアクセス不可
+  if (!OVERLAYS.has(page)) {
+    if (overlayState(history.state)) {
+      const d = history.state.d || 1;   // 重なっている時は、下の段も片づける
+      history.replaceState(null, '', location.pathname + location.search);
+      if (d > 1) { unwinding = true; history.go(1 - d); }
+    }
+    basePage = page;
+  }
   activePage = page;
   document.getElementById('schedulePage').style.display  = page==='schedule'  ? '' : 'none';
   document.getElementById('standingsPage').style.display = page==='standings' ? '' : 'none';
   document.getElementById('scorersPage').style.display   = page==='scorers'   ? '' : 'none';
   document.getElementById('playerPage').style.display    = page==='player'    ? '' : 'none';
   document.getElementById('matchPage').style.display     = page==='match'     ? '' : 'none';
+  document.getElementById('clubPage').style.display      = page==='club'      ? '' : 'none';
+  document.getElementById('searchPage').style.display    = page==='search'    ? '' : 'none';
+  document.getElementById('pageNav').classList.toggle('searching', page === 'search');
   if (page !== 'match') clearTimeout(matchTimer);   // 試合ページを離れたらライブの自動更新を止める
   document.getElementById('editPage').style.display      = page==='edit'      ? '' : 'none';
-  const navPage = page === 'player' ? 'scorers' : page === 'match' ? 'schedule' : page;   // 選手ページ中は「得点ランキング」、試合ページ中は「試合日程」を選択中のままに
+  const navPage = OVERLAYS.has(page) ? basePage : page;   // 試合・クラブ・選手のページ中は、開いた元のページを選択中のままに
   document.querySelectorAll('.pnav').forEach(b => b.classList.toggle('active', b.dataset.page===navPage));
-  if (page==='standings' && !standingsCache[activeStandCode])   loadStandings(activeStandCode);
-  if (page==='scorers'   && !scorersCache[activeScorersCode])   loadScorers(activeScorersCode);
+  if (page==='standings' && (!standingsCache[activeStandCode] || shownStandCode !== activeStandCode))   loadStandings(activeStandCode);
+  if (page==='scorers'   && (!scorersCache[activeScorersCode] || shownScorersCode !== activeScorersCode)) loadScorers(activeScorersCode);
   if (page==='edit') initEditPage();
-  if (page==='schedule') fitSchedNames();   // 非表示中に更新された分を測り直す
+  if (page==='schedule') { fixSchedHeight(); fitSchedNames(); }   // 非表示中に更新された分を測り直す（高さが0のままだと、戻った時に見ていた位置へ動けない）
   if (page==='standings') pinStandingsCols();
 }
 document.querySelectorAll('.pnav').forEach(btn => { btn.onclick = () => showPage(btn.dataset.page); });
@@ -4882,15 +5188,32 @@ try {
 {
   const m = location.hash.match(/^#match-([a-z0-9._]+)-(\d+)$/i);
   if (m) {
-    history.replaceState({ match: { id: m[2], lg: m[1] } }, '', location.hash);
+    basePage = history.state?.base || 'schedule';
+    if (!history.state?.match) history.replaceState({ match: { id: m[2], lg: m[1] }, direct: true }, '', location.hash);
     setTimeout(() => openMatchPage(m[2], m[1], false), 0);
   }
+}
+// #club-大会-クラブID で開かれた時はクラブページを出す
+{
+  const m = location.hash.match(/^#club-([a-z0-9._]+)-(\d+)$/i);
+  if (m) {
+    basePage = history.state?.base || 'standings';
+    setLeague(m[1]);
+    if (!history.state?.club) history.replaceState({ club: { tid: m[2], lg: m[1] }, direct: true }, '', location.hash);
+    setTimeout(() => openClubPage(m[2], m[1], false), 0);
+  }
+}
+// 検索中に読み込み直した時は検索を、それ以外で #search が付いている時は普通に開く
+if (location.hash === '#search') {
+  if (history.state?.search) { basePage = history.state.base || 'schedule'; setTimeout(() => openSearchPage(false), 0); }
+  else history.replaceState(null, '', location.pathname + location.search);
 }
 // #player-大会-選手ID で開かれた時（リンクの共有・再読み込み）は選手ページを出す
 {
   const m = location.hash.match(/^#player-([a-z0-9._]+)-(\d+)$/i);
   if (m) {
-    history.replaceState({ player: { id: m[2], lg: m[1] } }, '', location.hash);
+    basePage = history.state?.base || 'scorers';
+    if (!history.state?.player) history.replaceState({ player: { id: m[2], lg: m[1] }, direct: true }, '', location.hash);
     setTimeout(() => openPlayerPage(m[2], m[1], false), 0);
   }
 }
