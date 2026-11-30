@@ -420,9 +420,11 @@
     .sn-yc { color: #e0a800; font-weight: 800; }   /* イエローカードあり：左の数字を黄色 */
     .sn-rc { color: #dc2626; font-weight: 800; }   /* レッドカードあり：右の数字を赤 */
     .sn-log tr.sn-dnp td { color: #94a3b8; }                                                 /* 出場なし */
-    .sn-box.sn-scroll { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }   /* 試合一覧：最新5試合の高さで止め、古い試合は上へ */
-    .sn-box.sn-scroll::-webkit-scrollbar { display: none; }
-    .sn-scroll .sn-log th { position: sticky; top: 0; z-index: 1; }
+    /* 試合一覧：最新5試合の高さで止め、古い試合は上へ。
+       【禁止】見出しをこのスクロール枠の中に入れない（sticky で止めてもiPhoneの端のバウンドで見出しごと下がる）。
+       見出しは枠の外の別の表にする（2026-11-30 ユーザー指示） */
+    .sn-scroll { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .sn-scroll::-webkit-scrollbar { display: none; }
     .sn-log td.sn-date { color: #1d6fd8; font-weight: 700; text-align: center; padding-left: 1px; padding-right: 1px; font-size: 13px; }
     .sn-log td.sn-min { padding-left: 4px; padding-right: 2px; }
     .sn-log td.sn-min { text-align: left; }
@@ -988,23 +990,23 @@ const T = {
 const SCHEDULE_LEAGUES = [
   ...(isWorldCup ? [{ code: 'fifa.world', label: LANG==='ja'?'ワールドカップ':'World Cup', short: 'WC', country: 'world', color: '#dc2626' }] : []),
   { code: 'eng.1',               label: LANG==='ja'?'プレミアリーグ':'Premier League',        short: 'Premier',   country: 'england', color: '#6d28d9' },
-  { code: 'eng.league_cup',      label: LANG==='ja'?'カラバオカップ':'Carabao Cup',          short: 'Carabao',   country: 'england', color: '#6d28d9', hideRounds: /^(preliminary|first|1st|second|2nd)-round/ },   // 2026-10-25 追加（イングランドのリーグカップ）
+  { code: 'eng.league_cup',      label: LANG==='ja'?'カラバオカップ':'Carabao Cup',          short: 'Carabao',   country: 'england', color: '#6d28d9', hideRounds: /^(qualifying|preliminary|first|1st|second|2nd|third|3rd)-round|^round-of-(64|32)/ },   // 2026-10-25 追加（イングランドのリーグカップ）
   // { code: 'eng.fa_cup',       label: LANG==='ja'?'FAカップ':'FA Cup',                      short: 'FA Cup',    country: 'england', color: '#6d28d9' },
   { code: 'esp.1',               label: LANG==='ja'?'ラ・リーガ':'La Liga',                   short: 'La Liga',   country: 'spain',   color: '#dc2626' },
-  { code: 'esp.copa_del_rey',    label: LANG==='ja'?'コパ・デル・レイ':'Copa del Rey',        short: 'Copa',      country: 'spain',   color: '#dc2626', hideRounds: /^(preliminary|first|1st|second|2nd)-round/ },
+  { code: 'esp.copa_del_rey',    label: LANG==='ja'?'コパ・デル・レイ':'Copa del Rey',        short: 'Copa',      country: 'spain',   color: '#dc2626', hideRounds: /^(qualifying|preliminary|first|1st|second|2nd)-round|^round-of-(64|32)/ },
   { code: 'ger.1',               label: LANG==='ja'?'ブンデスリーガ':'Bundesliga',            short: 'Bundesliga',country: 'germany', color: '#d97706' },
-  { code: 'ger.dfb_pokal',       label: LANG==='ja'?'DFBポカール':'DFB Pokal',               short: 'Pokal',     country: 'germany', color: '#d97706', hideRounds: /^(first|1st)-round/ },
+  { code: 'ger.dfb_pokal',       label: LANG==='ja'?'DFBポカール':'DFB Pokal',               short: 'Pokal',     country: 'germany', color: '#d97706', hideRounds: /^(first|1st|second|2nd)-round|^round-of-(64|32)/ },
   { code: 'ita.1',               label: LANG==='ja'?'セリエA':'Serie A',                     short: 'Serie A',   country: 'italy',   color: '#2563eb' },
-  { code: 'ita.coppa_italia',    label: LANG==='ja'?'コッパ・イタリア':'Coppa Italia',        short: 'Coppa',     country: 'italy',   color: '#2563eb', hideRounds: /^(preliminary|first|1st|second|2nd)-round|^round-of-(64|32)/ },
+  { code: 'ita.coppa_italia',    label: LANG==='ja'?'コッパ・イタリア':'Coppa Italia',        short: 'Coppa',     country: 'italy',   color: '#2563eb', hideRounds: /^(qualifying|preliminary|first|1st|second|2nd)-round|^round-of-(64|32)/ },
   { code: 'fra.1',               label: LANG==='ja'?'リーグ・アン':'Ligue 1',                 short: 'Ligue 1',   country: 'france',  color: '#059669' },
-  { code: 'fra.coupe_de_france', label: LANG==='ja'?'クープ・ド・フランス':'Coupe de France', short: 'Coupe',     country: 'france',  color: '#059669' },
+  { code: 'fra.coupe_de_france', label: LANG==='ja'?'クープ・ド・フランス':'Coupe de France', short: 'Coupe',     country: 'france',  color: '#059669', hideRounds: /^(preliminary|first|second|third|fourth|fifth|sixth|seventh|eighth|[1-8](st|nd|rd|th))-round|^round-of-(64|32)/ },
   { code: 'uefa.champions',      label: LANG==='ja'?'チャンピオンズリーグ':'Champions League',short: 'CL',        country: 'europe',  color: '#1e40af' },
   { code: 'uefa.europa',         label: LANG==='ja'?'ヨーロッパリーグ':'Europa League',       short: 'EL',        country: 'europe',  color: '#ea580c' },
   { code: 'uefa.europa.conf',    label: LANG==='ja'?'カンファレンスリーグ':'Conference League',short: 'UECL',     country: 'europe',  color: '#0891b2' },
-  // hideRounds：カップ戦の早い回戦は日程表に出さない。基準は「1部のクラブが全部出そろう回」から出す（2026-10-25 ユーザー指示）。
-  //   コパ・デル・レイ＝ベスト32から／ポカール＝2回戦から／コッパ・イタリア＝ベスト16から／カラバオ＝3回戦から。
+  // hideRounds：カップ戦の早い回戦は日程表に出さない。国内カップは全部ベスト16から出す（2026-11-30 ユーザー指示。10/25の「1部が全部出そろう回」から変更）。
+  //   カラバオだけはベスト16が「fourth-round」（4回戦）という名前。他は「round-of-16」。
   //   ESPNの試合データの回戦名（season.slug：first-round 等）で判定。出さない回戦を指定する形なので、
-  //   ESPNの書き方が想定と違っても試合が消えることはない（早い回戦が出てしまうだけ）。クープ・ド・フランスは早い回戦がESPNに無いので指定なし
+  //   ESPNの書き方が想定と違っても試合が消えることはない（早い回戦が出てしまうだけ）。
   // ── 代表戦（試合日程のみ。順位・得点ランキングには出さない） ──
   // UEFAネーションズリーグは全試合。国際親善試合は小国同士の試合が大量にあるので、
   // nationFilter:true ＝「日本・欧州・南米の国がどちらか片方でも出る試合」だけ表示する
@@ -2296,16 +2298,18 @@ function fitTeamName(name) {
 // 試合中の試合と、開始時刻を過ぎたのに試合前のままの試合は毎回、試合単位の状態・スコア（数百バイトの小さなデータ）を
 // 別の取得口(sports.core。試合ページと同じ進み方)から取り直して合わせる。
 // 端末の時計は「照合するかどうか」にだけ使い、状態は決めつけない。
-const LIVE_CHECK_PRE_MS = 3 * 60 * 60 * 1000;   // 開始時刻から3時間までは「始まっているはず」として照合する
+// 開始時刻を過ぎた「試合前」は、何時間たっていても照合する。以前は3時間で打ち切っていたため、
+// 終わった試合が「vs」のまま残り続けた（2026-11-29 実機）。延期など本当に始まっていない試合もあるので、3時間を過ぎたら5分おき
+const LIVE_CHECK_SLOW_AFTER_MS = 3 * 60 * 60 * 1000;
+const LIVE_CHECK_SLOW_MS = 5 * 60 * 1000;
 const LIVE_CHECK_WAIT_MS = 1500;                // 照合を待ってから描く上限（これより遅い時は先に描いて後で直す）
 const liveCheckedAt = {};
 async function verifyLive() {
   const now = Date.now();
   const sus = allMatches.filter(m => {
-    if (!m.lgCode || now - (liveCheckedAt[m.id] || 0) < 50_000) return false;
-    if (m.state === 'in') return true;
     const since = now - new Date(m.utcDate).getTime();
-    return m.state === 'pre' && since >= 0 && since < LIVE_CHECK_PRE_MS;
+    if (!m.lgCode || !(m.state === 'in' || (m.state === 'pre' && since >= 0))) return false;
+    return now - (liveCheckedAt[m.id] || 0) >= (m.state === 'pre' && since > LIVE_CHECK_SLOW_AFTER_MS ? LIVE_CHECK_SLOW_MS : 50_000);
   });
   if (!sus.length) return false;
   let changed = false;
@@ -2322,6 +2326,7 @@ async function verifyLive() {
         st = await fetchJson(`${base}/status`, { retries: 1 });
         if (st.type?.state !== 'in' && st.type?.completed !== true) return;
         [hs, as] = await scores();
+        if (hs?.displayValue == null || as?.displayValue == null) throw new Error('no score');   // スコア無しで「終了」にしない
       }
       const type = st.type || {};
       const upd = { ...m, state: type.completed === true ? 'post' : (type.state || m.state),
@@ -2330,10 +2335,14 @@ async function verifyLive() {
       if (hs?.displayValue != null && as?.displayValue != null) { upd.homeScore = hs.displayValue; upd.awayScore = as.displayValue; }
       if (applyMonotonic(upd) === upd &&
           (upd.state !== m.state || upd.homeScore !== m.homeScore || upd.awayScore !== m.awayScore || upd.clock !== m.clock)) changed = true;
-    } catch {}
+    } catch { delete liveCheckedAt[m.id]; }   // 取れなかった試合は次の更新ですぐやり直す
   });
   if (changed) allMatches = allMatches.map(m => matchBest[m.id] || m);
   return changed;
+}
+// 開いた直後と画面に戻った時：日程全体の取り直し（数十件）を待たず、照合だけ先に済ませて描き直す
+function verifyLiveNow() {
+  verifyLive().then(ch => { if (!ch) return; renderSchedule(); saveSchedCache(); }).catch(() => {});
 }
 
 function liveMinute(m) {
@@ -4225,8 +4234,9 @@ function renderPlayerPage(st) {
       const rc = p ? '' : ' class="sn-dnp"';
       return `<tr${rc}><td class="sn-date">${esc(md)}</td><td class="sn-min">${min}</td><td${hit(g)}>${g}</td><td${hit(pk)}>${pk}</td><td${hit(a)}>${a}</td><td>${cd}</td></tr>`;
     }).join('');
+    const logCols = '<colgroup><col style="width:15%"><col style="width:23%"><col style="width:17%"><col style="width:9%"><col style="width:17%"><col style="width:19%"></colgroup>';   // 見出しと中身は別の表。列幅は必ず同じにする
     logHtml = rows
-      ? `<div class="sn-box sn-scroll" id="plLog"><table class="sn-log"><colgroup><col style="width:15%"><col style="width:23%"><col style="width:17%"><col style="width:9%"><col style="width:17%"><col style="width:19%"></colgroup><thead><tr><th>${ja ? '日付' : 'Date'}</th><th>${ja ? '出場時間' : 'Minutes'}</th><th>${ja ? '得点' : 'Goals'}</th><th>PK</th><th>${ja ? 'アシスト' : 'Assists'}</th><th>${ja ? '警告/退場' : 'Cards'}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      ? `<div class="sn-box"><table class="sn-log">${logCols}<thead><tr><th>${ja ? '日付' : 'Date'}</th><th>${ja ? '出場時間' : 'Minutes'}</th><th>${ja ? '得点' : 'Goals'}</th><th>PK</th><th>${ja ? 'アシスト' : 'Assists'}</th><th>${ja ? '警告/退場' : 'Cards'}</th></tr></thead></table><div class="sn-scroll" id="plLog"><table class="sn-log">${logCols}<tbody>${rows}</tbody></table></div></div>`
       : `<div class="pl-err">${ja ? '試合データがありません' : 'No matches'}</div>`;
   }
   const lgName = compLabel(st.lg);
@@ -4261,7 +4271,7 @@ function renderPlayerPage(st) {
     // 高さは最新5試合ぶん。開いた時は一番下(最新)を見せ、上へ遡る
     const trs = [...logBox.querySelectorAll('tbody tr')];
     logBox.style.maxHeight = trs.length > 5
-      ? `${logBox.offsetHeight - logBox.clientHeight + logBox.querySelector('thead').getBoundingClientRect().height + trs.slice(-5).reduce((h, tr) => h + tr.getBoundingClientRect().height, 0)}px`
+      ? `${logBox.firstElementChild.getBoundingClientRect().bottom - trs[trs.length - 5].getBoundingClientRect().top}px`
       : '';
     logBox.scrollTop = logFromEnd ? logBox.scrollHeight - logFromEnd : logBox.scrollHeight;
   }
@@ -4271,6 +4281,15 @@ function renderPlayerPage(st) {
    statisticslog＝出た大会とシーズンの一覧（1回）。成績の数字は1大会1シーズンごとに別の取得になるので
    （長い選手は100回以上）、開いているチームの分だけ取り、他のチームはタブを押した時に取る。 */
 const careerMem = {};
+// 試合一覧：スクロールの途中で端に着いてもバウンドさせない。端から触り始めた時はページのスクロールにつなぐ
+const logAtEdge = b => b.scrollTop <= 0 || b.scrollTop + b.clientHeight >= b.scrollHeight - 1;
+document.addEventListener('touchstart', e => {
+  const b = e.target.closest?.('#plLog');
+  if (b) b.style.overscrollBehaviorY = logAtEdge(b) ? 'auto' : 'none';
+}, { passive: true });
+document.addEventListener('scroll', e => {
+  if (e.target.id === 'plLog' && !logAtEdge(e.target)) e.target.style.overscrollBehaviorY = 'none';
+}, { passive: true, capture: true });
 const CAREER_NATIONAL = /^fifa\.(world(q\.|$)|confederations)|^uefa\.(euro(q|$)|nations)|^conmebol\.america|^afc\.asian|^concacaf\.(gold|nations)|^caf\.nations/;   // A代表の公式戦（U世代・五輪・親善試合は入れない）
 const CAREER_UNDER = /\bU-?\d{2}\b|\bUnder[- ]?\d{2}\b/i;   // 上の大会に混ざるU世代代表はチーム名で除く
 const careerKeep = lg => /\.\d$/.test(lg) || lg === 'uefa.champions' || lg === 'uefa.europa' || CAREER_NATIONAL.test(lg);   // クラブはリーグとCL・ELだけ
@@ -4362,7 +4381,7 @@ function careerHtml(st) {
   let body = `<div class="pl-wait">${T.loading}</div>`;
   if (t.failed) body = `<div class="pl-err">${T.failed}</div>`;
   else if (t.comps) body = t.comps.length ? t.comps.map(cp => `<h4 class="pl-sub-h">${esc(cp.name)}</h4>
-      <div class="sn-box"><table class="sn-log cr-log"><colgroup><col style="width:26%"><col style="width:17%"><col style="width:15%"><col style="width:20%"><col style="width:11%"><col style="width:11%"></colgroup>
+      <div class="sn-box"><table class="sn-log cr-log"><colgroup><col style="width:25%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:10.5%"><col style="width:10.5%"></colgroup>
       <thead><tr><th>${ja ? '年' : 'Season'}</th><th>${ja ? '試合数' : 'Matches'}</th><th>${ja ? '得点' : 'Goals'}</th><th>${ja ? 'アシスト' : 'Assists'}</th><th><i class="cr-card y" title="${ja ? '警告' : 'Yellow cards'}"></i></th><th><i class="cr-card r" title="${ja ? '退場' : 'Red cards'}"></i></th></tr></thead>
       <tbody>${cp.rows.map(r => `<tr><td class="cr-yr">${esc(careerYear(cp.lg, r.y))}</td><td>${f(r.apps)}</td><td>${f(r.g)}</td><td>${f(r.a)}</td><td><span${r.yc > 0 ? ' class="sn-yc"' : ''}>${f(r.yc)}</span></td><td><span${r.rc > 0 ? ' class="sn-rc"' : ''}>${f(r.rc)}</span></td></tr>`).join('')}</tbody></table></div>`).join('')
     : `<div class="pl-err">${ja ? '出場記録はありません' : 'No appearances'}</div>`;
@@ -4838,7 +4857,7 @@ function startAutoRefresh() {
   let lastWake = Date.now();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    if (Date.now() - lastWake > 30_000) load(false);
+    if (Date.now() - lastWake > 30_000) { verifyLiveNow(); load(false); }
     lastWake = Date.now();
   });
   // 見張りタイマー（自己修復）：何らかの理由で自動更新チェーンが死んでも、
@@ -4900,7 +4919,7 @@ buildScorersFilter();
   const startSchedule = () => {
     if (started) return;
     started = true;
-    if (restoreSchedCache()) { renderSchedule(); load(false); }
+    if (restoreSchedCache()) { renderSchedule(); verifyLiveNow(); load(false); }
     else load(true);
   };
   requestAnimationFrame(() => setTimeout(startSchedule, 0));
