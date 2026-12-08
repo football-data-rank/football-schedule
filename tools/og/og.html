@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1200px; height:630px; overflow:hidden; }
+  body { background:#0f172a; font-family:"Segoe UI", Arial, sans-serif; color:#fff; position:relative; }
+  .top { position:absolute; left:72px; top:64px; display:flex; align-items:center; gap:22px; }
+  .top svg { width:84px; height:84px; }
+  .word { font-size:64px; font-weight:800; letter-spacing:-1px; line-height:1; }
+  .word em { font-style:normal; background:#fff; color:#0f172a; padding:2px 14px 6px; border-radius:8px; margin-left:10px; }
+  .sub { position:absolute; left:72px; top:182px; font-size:30px; color:#cbd5e1; font-weight:500; }
+  .week { position:absolute; left:72px; right:72px; bottom:64px; height:290px; display:grid; grid-template-columns:repeat(7,1fr); gap:14px; }
+  .day { background:#1e293b; border-radius:14px; padding:18px 14px; display:flex; flex-direction:column; gap:10px; }
+  .day b { font-size:22px; font-weight:700; color:#94a3b8; letter-spacing:1px; margin-bottom:4px; }
+  .m { height:30px; border-radius:7px; }
+  .c1 { background:#c7d2fe; } .c2 { background:#bae6fd; } .c3 { background:#bbf7d0; }
+  .c4 { background:#fde68a; } .c5 { background:#fecaca; } .c6 { background:#e9d5ff; }
+  .m.s { width:68%; }
+  .today { background:#4f46e5; } .today b { color:#e0e7ff; }
+</style></head><body>
+  <div class="top">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs><clipPath id="bc"><circle cx="50" cy="50" r="47.5"/></clipPath>
+      <radialGradient id="bg" cx="38%" cy="32%" r="60%"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#d8d8d8"/></radialGradient></defs>
+      <circle cx="50" cy="50" r="48" fill="url(#bg)" stroke="#aaa" stroke-width="1.5"/>
+      <g clip-path="url(#bc)" fill="#111" stroke="#fff" stroke-width="2.5" stroke-linejoin="round">
+        <polygon points="50,28 68.6,42 61.8,64 38.2,64 31.4,42"/>
+        <polygon points="35,2 65,2 72,16 68.6,42 50,28 31.4,42 28,16"/>
+        <polygon points="72,16 95,26 98,55 80,66 68.6,42"/>
+        <polygon points="80,66 96,88 76,102 55,102 61.8,64"/>
+        <polygon points="20,66 4,88 24,102 45,102 38.2,64"/>
+        <polygon points="28,16 5,26 2,55 20,66 31.4,42"/>
+      </g>
+      <circle cx="50" cy="50" r="48" fill="none" stroke="#999" stroke-width="1.5"/>
+    </svg>
+    <div class="word">Football<em>Week</em></div>
+  </div>
+  <div class="sub">Europe's top leagues this week, in your time zone</div>
+  <div class="week">
+    <div class="day"><b>MON</b><div class="m c2 s"></div></div>
+    <div class="day today"><b>TUE</b><div class="m c1"></div><div class="m c2"></div><div class="m c6 s"></div><div class="m c4"></div></div>
+    <div class="day"><b>WED</b><div class="m c1"></div><div class="m c5"></div><div class="m c3 s"></div><div class="m c2"></div></div>
+    <div class="day"><b>THU</b><div class="m c4"></div><div class="m c3 s"></div></div>
+    <div class="day"><b>FRI</b><div class="m c6"></div><div class="m c2 s"></div></div>
+    <div class="day"><b>SAT</b><div class="m c3"></div><div class="m c1"></div><div class="m c5"></div><div class="m c4 s"></div><div class="m c2"></div></div>
+    <div class="day"><b>SUN</b><div class="m c5"></div><div class="m c6"></div><div class="m c1 s"></div><div class="m c3"></div></div>
+  </div>
+</body></html>
