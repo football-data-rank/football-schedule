@@ -2,7 +2,39 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" id="vp" content="width=device-width, initial-scale=1.0">
+  <script>
+  /* スマホの縦向きでは、全ページをいつも「幅320」で組み、画面の幅いっぱいに出す（2026-12-27 ユーザー指定：拡大率に関係なく同じ大きさ）。
+     iPhoneの「拡大表示」・Safariの拡大率・機種が変わっても、文字や行の大きさが画面に対して変わらない。320は社長が見慣れた大きさなので変えない。
+     Safariの拡大率は、指定した幅も割り引くことがあるので、組まれた幅を測って320になるよう直す。横向き・タブレット・PCは対象外 */
+  (function () {
+    var W = 320, vp = document.getElementById('vp'), cur = W, tries = 0, timer = 0;
+    if (Math.min(screen.width, screen.height) > 500 || !navigator.maxTouchPoints) return;
+    function portrait() {
+      var o = screen.orientation && screen.orientation.type;
+      return o ? o.indexOf('portrait') === 0 : Math.abs(window.orientation || 0) !== 90;
+    }
+    function put() {
+      var c = portrait() ? 'width=' + (+cur.toFixed(1)) + ', shrink-to-fit=no' : 'width=device-width, initial-scale=1.0';
+      if (vp.content !== c) vp.content = c;
+    }
+    function check() {
+      if (!portrait()) { cur = W; tries = 0; put(); return; }
+      put();
+      var w = document.documentElement.clientWidth;
+      if (!w || Math.abs(w - W) <= 1) { tries = 0; return; }
+      if (tries++ > 5) return;   // 直らない端末で、くり返し続けない
+      cur = Math.min(960, Math.max(107, cur * W / w));
+      put(); later(250);
+    }
+    function later(ms) { clearTimeout(timer); timer = setTimeout(check, ms); }
+    put();
+    addEventListener('resize', function () { later(80); });
+    addEventListener('orientationchange', function () { tries = 0; later(80); });
+    addEventListener('pageshow', function () { tries = 0; later(80); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { tries = 0; later(80); } });
+  })();
+  </script>
   <title>Football Week | 欧州サッカー日程表</title>
   <meta name="google-site-verification" content="36E2heKne3wfqWYS__XDLWlvbopcAhlE-k4p4K3UlxM" />
   <meta name="description" content="プレミアリーグ・ラ・リーガ・セリエA・ブンデスリーガ・チャンピオンズリーグの試合日程・結果・順位表・得点ランキングをシンプルに確認。日本語・英語対応、毎日自動更新。Soccer schedule, standings and top scorers for Premier League, La Liga, Serie A, Bundesliga, Champions League.">
