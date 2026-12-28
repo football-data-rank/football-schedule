@@ -478,30 +478,32 @@
     .sn-log th { background: #1e3a8a; color: #fff; font-weight: 700; font-size: 11px; line-height: 1.25; text-align: center; padding: 9px 1px; border: 1px solid #1e3a8a; border-right-color: rgba(255,255,255,0.35); border-left: none; }
     .sn-log td { text-align: right; padding: 11px 5px; border-top: 1px solid #d3deef; border-bottom: 1px solid #d3deef; border-right: 1px solid #93a6c4; border-left: none; font-variant-numeric: tabular-nums; white-space: nowrap; color: #0f172a; }
     .sn-log tbody tr:nth-child(even) td { background: #f7f9fd; }
-    .sn-log td.sn-hit { background: #e8f7ee !important; color: #15803d; font-weight: 800; }   /* 得点・PK・アシストが1以上 */
     /* 過去の成績：チームのタブ＋大会ごとの表 */
     .cr-tabs { display: flex; overflow-x: auto; overflow-y: hidden; margin: 0 -12px 4px; box-shadow: inset 0 -1px 0 #d3deef; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x; overscroll-behavior: none; }   /* 横にだけ動かす */
     .cr-tabs::-webkit-scrollbar { display: none; }
     .cr-tab { flex: 1 0 auto; padding: 10px 14px; border: none; border-bottom: 3px solid transparent; background: none; color: #64748b; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .cr-tab.on { color: #0f172a; border-bottom-color: #1e3a8a; }
     .cr-log td { text-align: center; padding-left: 2px; padding-right: 2px; }
-    /* 年＝青、試合数＝黒、得点＝緑、アシスト＝紫（2026-12-28 ユーザー指定：得点とアシストは色を分け、試合数は黒）。0は薄くして、記録のある数字を目立たせる */
-    .cr-log td { font-weight: 700; }
+    /* 過去の成績と試合一覧で共通。年・日付＝青、試合数・出場時間＝黒、得点・PK＝緑、アシスト＝紫（2026-12-28 ユーザー指定：得点とアシストは色を分け、試合数は黒）。0は薄くして、記録のある数字を目立たせる */
+    .sn-log td { font-weight: 700; }
     .cr-log td.cr-yr { color: #1d6fd8; }
-    .cr-log td.cr-gl { color: #15803d; font-weight: 800; }
-    .cr-log td.cr-as { color: #9333ea; font-weight: 800; }
-    .cr-log td.cr-0 { color: #7c8aa0; font-weight: 400; }
+    .sn-log td.cr-gl { color: #15803d; font-weight: 800; }
+    .sn-log td.cr-as { color: #9333ea; font-weight: 800; }
+    .sn-log td.sn-hit { background: #e8f7ee !important; }        /* 試合一覧だけ：得点・PKが1以上のマスに淡い緑（消さない。2026-12-28 ユーザー指定） */
+    .sn-log td.sn-hit.cr-as { background: #f3e8ff !important; }  /* アシストは淡い紫 */
+    .sn-log .cr-0 { color: #7c8aa0; font-weight: 400; }
     .cr-card { display: inline-block; width: 10px; height: 14px; border-radius: 2px; vertical-align: -2px; }
     .cr-card.y { background: #facc15; }
     .cr-card.r { background: #ef4444; }
     .sn-yc { color: #e0a800; font-weight: 800; }   /* イエローカードあり：左の数字を黄色 */
     .sn-rc { color: #dc2626; font-weight: 800; }   /* レッドカードあり：右の数字を赤 */
-    .sn-log tr.sn-dnp td { color: #94a3b8; }                                                 /* 出場なし */
+    .sn-log tr.sn-dnp td { color: #94a3b8; font-weight: 400; }                                                 /* 出場なし */
     /* 試合一覧：最新5試合の高さで止め、古い試合は上へ。
        【禁止】見出しをこのスクロール枠の中に入れない（sticky で止めてもiPhoneの端のバウンドで見出しごと下がる）。
        見出しは枠の外の別の表にする（2026-11-30 ユーザー指示） */
     .sn-scroll { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .sn-scroll::-webkit-scrollbar { display: none; }
+    @media (hover: none) and (pointer: coarse) { .sn-scroll { overflow-y: hidden; } }   /* スマホは dragLog が動かす */
     .sn-log td.sn-date { color: #1d6fd8; font-weight: 700; text-align: center; padding-left: 1px; padding-right: 1px; font-size: 13px; }
     .sn-log td.sn-min { padding-left: 4px; padding-right: 2px; }
     .sn-log td.sn-min { text-align: left; }
@@ -4119,6 +4121,26 @@ const COMP_JA = {
   'bel.1': 'ベルギー・リーグ', 'sco.1': 'スコティッシュ・プレミアシップ', 'tur.1': 'トルコ・スュペルリグ', 'jpn.1': 'J1リーグ', 'eng.2': 'チャンピオンシップ',
   'eng.3': 'イングランド3部', 'eng.4': 'イングランド4部', 'esp.2': 'ラ・リーガ2', 'ger.2': '2.ブンデスリーガ', 'ita.2': 'セリエB', 'fra.2': 'リーグ・ドゥ',
   'fra.coupe_de_la_ligue': 'クープ・ドゥ・ラ・リーグ',
+  'arg.1': 'アルゼンチン・リーグ', 'arg.2': 'アルゼンチン2部', 'arg.3': 'アルゼンチン3部', 'aus.1': 'オーストラリア・Aリーグ', 'aut.1': 'オーストリア・ブンデスリーガ',
+  'bol.1': 'ボリビア・リーグ', 'bra.2': 'ブラジル2部', 'chi.1': 'チリ・リーグ', 'chn.1': '中国スーパーリーグ', 'col.1': 'コロンビア・リーグ',
+  'crc.1': 'コスタリカ・リーグ', 'den.1': 'デンマーク・スーペルリーガ', 'ecu.1': 'エクアドル・リーグ', 'eng.5': 'イングランド5部', 'gre.1': 'ギリシャ・スーパーリーグ',
+  'gua.1': 'グアテマラ・リーグ', 'hon.1': 'ホンジュラス・リーグ', 'ind.1': 'インド・スーパーリーグ', 'ind.2': 'インド2部', 'mex.1': 'リーガMX',
+  'mex.2': 'メキシコ2部', 'ned.2': 'オランダ2部', 'nor.1': 'ノルウェー・エリテセリエン', 'par.1': 'パラグアイ・リーグ', 'per.1': 'ペルー・リーグ',
+  'rsa.1': '南アフリカ・プレミアシップ', 'rus.1': 'ロシア・プレミアリーグ', 'sco.2': 'スコットランド2部', 'slv.1': 'エルサルバドル・リーグ', 'swe.1': 'スウェーデン・アルスヴェンスカン',
+  'uru.1': 'ウルグアイ・リーグ', 'uru.2': 'ウルグアイ2部', 'usa.usl.1': 'USLチャンピオンシップ', 'ven.1': 'ベネズエラ・リーグ',
+};
+// 5大リーグ以外の英語名（ESPNの大会名）。無いと「usa.1 match log」のように記号のまま出る
+const COMP_EN = {
+  'arg.1': 'Argentine Liga Profesional de Fútbol', 'arg.2': 'Argentine Nacional B', 'arg.3': 'Argentine Primera B', 'aus.1': 'Australian A-League Men', 'aut.1': 'Austrian Bundesliga',
+  'bel.1': 'Belgian Pro League', 'bol.1': 'Bolivian Liga Profesional', 'bra.1': 'Brazilian Serie A', 'bra.2': 'Brazilian Serie B', 'chi.1': 'Chilean Primera División',
+  'chn.1': 'Chinese Super League', 'col.1': 'Colombian Primera A', 'crc.1': 'Costa Rican Primera Division', 'den.1': 'Danish Superliga', 'ecu.1': 'LigaPro Ecuador',
+  'eng.2': 'English League Championship', 'eng.3': 'English League One', 'eng.4': 'English League Two', 'eng.5': 'English National League', 'esp.2': 'Spanish LALIGA 2',
+  'fra.2': 'French Ligue 2', 'ger.2': 'German 2. Bundesliga', 'gre.1': 'Greek Super League', 'gua.1': 'Guatemalan Liga Nacional', 'hon.1': 'Honduran Liga Nacional',
+  'ind.1': 'Indian Super League', 'ind.2': 'Indian Football League', 'ita.2': 'Italian Serie B', 'jpn.1': 'Japanese J.League', 'ksa.1': 'Saudi Pro League',
+  'mex.1': 'Mexican Liga BBVA MX', 'mex.2': 'Mexican Liga de Expansión MX', 'ned.1': 'Dutch Eredivisie', 'ned.2': 'Dutch Keuken Kampioen Divisie', 'nor.1': 'Norwegian Eliteserien',
+  'par.1': 'Paraguayan Primera División', 'per.1': 'Peruvian Liga 1', 'por.1': 'Portuguese Primeira Liga', 'rsa.1': 'South African Premiership', 'rus.1': 'Russian Premier League',
+  'sco.1': 'Scottish Premiership', 'sco.2': 'Scottish Championship', 'slv.1': 'Salvadoran Primera Division', 'swe.1': 'Swedish Allsvenskan', 'tur.1': 'Turkish Super Lig',
+  'uru.1': 'Liga AUF Uruguaya', 'uru.2': 'Segunda División de Uruguay', 'usa.1': 'MLS', 'usa.usl.1': 'USL Championship', 'ven.1': 'Venezuelan Primera División',
 };
 function compLabel(slug, fallback) {
   if (LANG === 'ja' && COMP_JA[slug]) return COMP_JA[slug];
@@ -4126,7 +4148,7 @@ function compLabel(slug, fallback) {
   if (lg) return slug === 'uefa.champions' ? (LANG === 'ja' ? 'チャンピオンズリーグ' : 'Champions League')
                : slug === 'uefa.europa'    ? (LANG === 'ja' ? 'ヨーロッパリーグ' : 'Europa League')
                : lg.label.replace(/^🌍\s*/, '');
-  return String(fallback || slug).replace(/^\d{4}(-\d{2})?\s+/, '');   // 「2026-27 」などの年を外す
+  return String(fallback || COMP_EN[slug] || slug).replace(/^\d{4}(-\d{2})?\s+/, '');   // 「2026-27 」などの年を外す
 }
 
 function readPlayerStore() { try { return JSON.parse(localStorage.getItem(PL_STORE_KEY) || '{}') || {}; } catch { return {}; } }
@@ -4440,11 +4462,11 @@ function renderPlayerPage(st) {
         min = `${mark}${p.min ?? '-'}${ja ? '分' : "'"}`;
         g = p.g ?? 0; pk = p.pk ?? 0; a = p.a ?? 0;
         const yc = p.yc ?? 0, rc2 = p.rc ?? 0;
-        cd = `<span${yc > 0 ? ' class="sn-yc"' : ''}>${yc}</span>/<span${rc2 > 0 ? ' class="sn-rc"' : ''}>${rc2}</span>`;
+        cd = `<span class="${yc > 0 ? 'sn-yc' : 'cr-0'}">${yc}</span><span class="cr-0">/</span><span class="${rc2 > 0 ? 'sn-rc' : 'cr-0'}">${rc2}</span>`;
       } else { min = '-'; g = pk = a = '-'; cd = '-/-'; }
-      const hit = v => (+v > 0 ? ' class="sn-hit"' : '');
+      const hit = (v, c) => (!p ? '' : ` class="${+v > 0 ? c + ' sn-hit' : 'cr-0'}"`);
       const rc = p ? '' : ' class="sn-dnp"';
-      return `<tr${rc}><td class="sn-date">${esc(md)}</td><td class="sn-min">${min}</td><td${hit(g)}>${g}</td><td${hit(pk)}>${pk}</td><td${hit(a)}>${a}</td><td>${cd}</td></tr>`;
+      return `<tr${rc}><td class="sn-date">${esc(md)}</td><td class="sn-min">${min}</td><td${hit(g, 'cr-gl')}>${g}</td><td${hit(pk, 'cr-gl')}>${pk}</td><td${hit(a, 'cr-as')}>${a}</td><td>${cd}</td></tr>`;
     }).join('');
     const logCols = '<colgroup><col style="width:15%"><col style="width:23%"><col style="width:17%"><col style="width:9%"><col style="width:17%"><col style="width:19%"></colgroup>';   // 見出しと中身は別の表。列幅は必ず同じにする
     logHtml = rows
@@ -4478,7 +4500,7 @@ function renderPlayerPage(st) {
       ${triviaHtml(st)}
       ${cmpHtml(st)}
     </div>
-    <div class="pl-sec">${ja ? `<span class="pl-ov">MATCH LOG</span><h3 class="pl-sec-h">${esc(lgName)}の成績</h3>` : `<h3 class="pl-sec-h">${esc(lgName)} match log</h3>`}${logHtml}</div>`);
+    <div class="pl-sec">${ja ? `<span class="pl-ov">MATCH LOG</span><h3 class="pl-sec-h">${lgName === st.lg ? '試合ごとの成績' : `${esc(lgName)}の成績`}</h3>` : `<h3 class="pl-sec-h">${lgName === st.lg ? 'Match log' : `${esc(lgName)} match log`}</h3>`}${logHtml}</div>`);
   put('plCareer', careerHtml(st, retired));
   const crTabs = wrap.querySelector('.cr-tabs');
   if (crTabs) crTabs.scrollLeft = crX;
@@ -4492,6 +4514,7 @@ function renderPlayerPage(st) {
       ? `${logBox.firstElementChild.getBoundingClientRect().bottom - trs[trs.length - 5].getBoundingClientRect().top}px`
       : '';
     logBox.scrollTop = logFromEnd ? logBox.scrollHeight - logFromEnd : logBox.scrollHeight;
+    dragLog(logBox);
   }
 }
 
@@ -4499,15 +4522,56 @@ function renderPlayerPage(st) {
    statisticslog＝出た大会とシーズンの一覧（1回）。成績の数字は1大会1シーズンごとに別の取得になるので
    （長い選手は100回以上）、開いているチームの分だけ取り、他のチームはタブを押した時に取る。 */
 const careerMem = {};
-// 試合一覧：スクロールの途中で端に着いてもバウンドさせない。端から触り始めた時はページのスクロールにつなぐ
-const logAtEdge = b => b.scrollTop <= 0 || b.scrollTop + b.clientHeight >= b.scrollHeight - 1;
-document.addEventListener('touchstart', e => {
-  const b = e.target.closest?.('#plLog');
-  if (b) b.style.overscrollBehaviorY = logAtEdge(b) ? 'auto' : 'none';
-}, { passive: true });
-document.addEventListener('scroll', e => {
-  if (e.target.id === 'plLog' && !logAtEdge(e.target)) e.target.style.overscrollBehaviorY = 'none';
-}, { passive: true, capture: true });
+/* 試合一覧（スマホ）：指の動きに合わせて自前で動かす。
+   【禁止】iPhone標準の枠内スクロールに戻さない。端で「びよーん」と伸び、中の行が見出しから離れる
+   （overscroll-behavior では、端から触って上下に往復した時に止めきれなかった。2026-12-28 ユーザー指摘）。
+   動かせる向きなら表を動かして端でぴたりと止め、端から外向きならページのスクロールに任せる */
+function dragLog(b) {
+  if (b._drag || !matchMedia('(hover: none) and (pointer: coarse)').matches) return;
+  b._drag = true;
+  let mode = '', x0 = 0, y0 = 0, last = 0, pos = 0, pts = [], raf = 0;
+  const max = () => b.scrollHeight - b.clientHeight;
+  const go = v => { pos = Math.min(max(), Math.max(0, v)); b.scrollTop = pos; };
+  b.addEventListener('touchstart', e => {
+    cancelAnimationFrame(raf);
+    const t = e.touches[0];
+    mode = e.touches.length > 1 ? 'page' : '';
+    x0 = t.clientX; y0 = last = t.clientY; pos = b.scrollTop; pts = [[e.timeStamp, y0]];
+  }, { passive: true });
+  b.addEventListener('touchmove', e => {
+    if (mode === 'page') return;
+    const t = e.touches[0], y = t.clientY;
+    if (!mode) {
+      const dy = y - y0;
+      if (!dy) return;
+      const room = dy > 0 ? pos > 0.5 : pos < max() - 0.5;
+      if (!room || !e.cancelable || e.touches.length > 1 || Math.abs(t.clientX - x0) > Math.abs(dy)) { mode = 'page'; return; }
+      mode = 'log';
+    }
+    if (e.cancelable) e.preventDefault();
+    go(pos + last - y);
+    last = y;
+    pts.push([e.timeStamp, y]);
+    while (pts.length > 2 && e.timeStamp - pts[0][0] > 80) pts.shift();
+  }, { passive: false });
+  const end = e => {
+    if (mode !== 'log' || e.touches.length) return;
+    mode = '';
+    const [t1, y1] = pts[0], [t2, y2] = pts[pts.length - 1];
+    if (e.type === 'touchcancel' || e.timeStamp - t2 > 60 || t2 <= t1) return;   // 止めてから離した時は、そのまま
+    let v = (y1 - y2) / (t2 - t1), prev = performance.now();   // px/ms。離したあとはiPhone標準と同じ割合で減速
+    const step = now => {
+      const dt = Math.min(40, Math.max(0, now - prev));
+      prev = now;
+      go(pos + v * dt);
+      v *= 0.998 ** dt;
+      if (b.isConnected && Math.abs(v) > 0.02 && pos > 0 && pos < max()) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+  b.addEventListener('touchend', end);
+  b.addEventListener('touchcancel', end);
+}
 const CAREER_NATIONAL = /^fifa\.(world(q\.|$)|confederations)|^uefa\.(euro(q|$)|nations)|^conmebol\.america|^afc\.asian|^concacaf\.(gold|nations)|^caf\.nations/;   // A代表の公式戦（U世代・五輪・親善試合は入れない）
 const CAREER_UNDER = /\bU-?\d{2}\b|\bUnder[- ]?\d{2}\b/i;   // 上の大会に混ざるU世代代表はチーム名で除く
 const careerKeep = lg => /\.\d$/.test(lg) || lg === 'uefa.champions' || lg === 'uefa.europa' || CAREER_NATIONAL.test(lg);   // クラブはリーグとCL・ELだけ
@@ -4591,7 +4655,7 @@ async function loadCareerTeam(st, t) {
   }
   const lgs = Object.keys(groups);
   // 名前の登録が無い大会だけ、ESPNの大会名を取る
-  const known = lg => (LANG === 'ja' && COMP_JA[lg]) || [...SCHEDULE_LEAGUES, ...SCORERS_LEAGUES].some(l => l.code === lg);
+  const known = lg => (LANG === 'ja' && COMP_JA[lg]) || COMP_EN[lg] || [...SCHEDULE_LEAGUES, ...SCORERS_LEAGUES].some(l => l.code === lg);
   const lgName = Object.fromEntries(await Promise.all(lgs.map(async lg => [lg, known(lg) ? '' : (await fetchJson(`${ESPN_CORE}/${lg}`, { retries: 1, fresh: false }).catch(() => null))?.name || ''])));
   t.loading = false;
   if (!lgs.length && rows.some(r => r.bad)) { t.failed = true; }
