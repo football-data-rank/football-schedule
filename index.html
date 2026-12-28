@@ -579,12 +579,9 @@
     /* 直近5試合：左が古く右が新しい。後から埋めるので幅を先に取っておく */
     .tbl.stnd .stnd-form { width: 108px; min-width: 108px; padding-left: 8px; padding-right: 8px; text-align: right; white-space: nowrap; line-height: 0; }
     .tbl.stnd th.stnd-form { line-height: inherit; }
-    .stnd-form .fh { display: flex; justify-content: space-between; align-items: baseline; }
-    .stnd-form .fh b { font-size: 9px; letter-spacing: 0; color: #4f46e5; }
     .fm { display: inline-block; width: 14px; height: 14px; margin: 0 1px; vertical-align: middle; background: center / contain no-repeat; }
-    /* 右端＝最新の試合。大きくして下線を付け、見出しの「最新」の真下に置く */
-    .fm:last-child { position: relative; width: 18px; height: 18px; margin-left: 4px; }
-    .fm:last-child::after { content: ''; position: absolute; left: 1px; right: 1px; bottom: -4px; height: 2px; border-radius: 1px; background: #4f46e5; }
+    /* 右端（最新の試合）だけ大きく。見出しの文字・下線は付けない（2026-12-28 ユーザー指定） */
+    .fm:last-child { width: 18px; height: 18px; margin-left: 4px; }
     .fm.W { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%2316a34a'/%3E%3Cpath d='M4.6 8.3 7 10.7l4.5-5' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
     .fm.L { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23dc2626'/%3E%3Cpath d='M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
     .fm.D { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%2394a3b8'/%3E%3Cpath d='M5 8h6' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
@@ -1076,7 +1073,6 @@ const T = {
   gaCol:       LANG==='ja' ? '失'                   : 'GA',
   gdCol:       LANG==='ja' ? '差'                   : 'GD',
   formCol:     LANG==='ja' ? '直近5試合'            : 'Last 5',
-  formNew:     LANG==='ja' ? '最新'                 : 'Latest',
   goals:       LANG==='ja' ? '得点'                 : 'Goals',
   assists:     LANG==='ja' ? 'アシスト'             : 'Assists',
   player:      LANG==='ja' ? '選手'                 : 'Player',
@@ -2942,9 +2938,16 @@ window.addEventListener('resize', () => requestAnimationFrame(pinStandingsCols))
    順位表を先に出し、マークは後から欄に入れる（表は作り直さない） */
 const FORM_URL = /^(localhost|127\.)/.test(location.hostname) ? 'data/team-form.json' : 'https://raw.githubusercontent.com/football-data-rank/football-schedule/main/data/team-form.json';
 let _formP = null;
+let formData = {};   // 手元にある分。前回の保存 → 届いたら最新
+try { formData = JSON.parse(localStorage.getItem('teamFormV1') || '{}') || {}; } catch {}
+setTimeout(loadForm, 1200);   // 順位表を開く前に取っておく（日程の読み込みのじゃまをしないよう少し後で）
 const formFresh = {};   // 数え直した結果（リーグごと）
 function loadForm() {
-  if (!_formP) _formP = fetchJson(FORM_URL, { retries: 1, fresh: false }).then(d => d.leagues || {}).catch(() => { _formP = null; return {}; });
+  if (!_formP) _formP = fetchJson(FORM_URL, { retries: 1, fresh: false }).then(d => {
+    formData = d.leagues || {};
+    try { localStorage.setItem('teamFormV1', JSON.stringify(formData)); } catch {}
+    return formData;
+  }).catch(() => { _formP = null; return formData; });
   return _formP;
 }
 const formCounts = (lg, slug) => /^uefa\./.test(lg) ? slug === 'league-phase' : !/play/.test(slug || '');   // 順位表に数える試合か
@@ -2965,9 +2968,11 @@ function mergeForm(lg, base) {
 async function recountForm(lg, entries) {
   const acc = {}, d = new Date();
   // 今月から1か月ずつさかのぼり、全クラブの5試合がそろったら止める（最大4か月）
+  const month = i => fetchJson(`${ESPN_SCHED}/${lg}/scoreboard?dates=${new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1)).toISOString().slice(0, 7).replace('-', '')}&limit=300`, { retries: 1 });
+  const first = [month(0), month(1)];   // 1か月で5秒かかることがあるので、今月と先月は同時に取る
+  first[1].catch(() => {});
   for (let i = 0; i < 4; i++) {
-    const ym = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1)).toISOString().slice(0, 7).replace('-', '');
-    const j = await fetchJson(`${ESPN_SCHED}/${lg}/scoreboard?dates=${ym}&limit=300`, { retries: 1 });
+    const j = await (first[i] || month(i));
     for (const e of j.events || []) {
       const c = e.competitions?.[0], [x, y] = c?.competitors || [];
       if (!x || !y || !playedOut(c.status?.type) || !formCounts(lg, e.season?.slug)) continue;
@@ -2988,9 +2993,13 @@ async function fillForm(lg) {
       if (td._h !== html) { td.innerHTML = html; td._h = html; td.setAttribute('aria-label', r.map(x => LANG === 'ja' ? { W: '勝', D: '分', L: '負' }[x] : x).join(' ')); }
     });
   };
+  // 試合数が順位表と合っているクラブは待たずに出す。合わないクラブだけ、下で取り直してから出す
+  const sure = form => Object.fromEntries(entries.filter(e => (form[e.tid]?.n || 0) >= e.gp).map(e => [e.tid, form[e.tid]]));
+  put({ ...sure(mergeForm(lg, formData[lg])), ...sure(formFresh[lg]?.f || {}) });
   const form = mergeForm(lg, (await loadForm())[lg]);
   if (entries.every(e => (form[e.tid]?.n || 0) >= e.gp)) { put(form); return; }
   if (!formFresh[lg] || Date.now() - formFresh[lg].at > 10 * 60000) {
+    put(sure(form));
     const f = await recountForm(lg, entries).catch(() => null);
     if (f) formFresh[lg] = { at: Date.now(), f };
   }
@@ -3029,7 +3038,7 @@ function buildStandingsHtml(entries, lname, subtitle) {
         <th class="c">${T.pCol}</th><th class="c">${T.wCol}</th><th class="c">${T.dCol}</th><th class="c">${T.lCol}</th>
         <th class="c">${T.gfCol}</th><th class="c">${T.gaCol}</th>
         <th class="c">${T.gdCol}</th>
-        <th class="c stnd-form"><span class="fh"><span>${T.formCol}</span><b>${T.formNew}</b></span></th>
+        <th class="c stnd-form" aria-label="${T.formCol}"></th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>
