@@ -485,7 +485,7 @@
     .cr-tab.on { color: #0f172a; border-bottom-color: #1e3a8a; }
     .cr-log td { text-align: center; padding-left: 2px; padding-right: 2px; }
     /* 過去の成績と試合一覧で共通。年・日付＝青、試合数・出場時間＝黒、得点・PK＝緑、アシスト＝紫（2026-12-28 ユーザー指定：得点とアシストは色を分け、試合数は黒）。0は薄くして、記録のある数字を目立たせる */
-    .sn-log td { font-weight: 700; }
+    .cr-log td { font-weight: 700; }   /* 太字は過去の成績だけ。試合一覧の出場時間は細いまま */
     .cr-log td.cr-yr { color: #1d6fd8; }
     .sn-log td.cr-gl { color: #15803d; font-weight: 800; }
     .sn-log td.cr-as { color: #9333ea; font-weight: 800; }
@@ -497,7 +497,7 @@
     .cr-card.r { background: #ef4444; }
     .sn-yc { color: #e0a800; font-weight: 800; }   /* イエローカードあり：左の数字を黄色 */
     .sn-rc { color: #dc2626; font-weight: 800; }   /* レッドカードあり：右の数字を赤 */
-    .sn-log tr.sn-dnp td { color: #94a3b8; font-weight: 400; }                                                 /* 出場なし */
+    .sn-log tr.sn-dnp td { color: #94a3b8; }                                                 /* 出場なし */
     /* 試合一覧：最新5試合の高さで止め、古い試合は上へ。
        【禁止】見出しをこのスクロール枠の中に入れない（sticky で止めてもiPhoneの端のバウンドで見出しごと下がる）。
        見出しは枠の外の別の表にする（2026-11-30 ユーザー指示） */
