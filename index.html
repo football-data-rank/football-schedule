@@ -2169,6 +2169,23 @@ function parseEvent(ev, lg) {
 }
 
 async function fetchSchedule() {
+  if (Object.keys(lastSchedByLeague).length) return fetchNearByLeague();
+  // 初めて開いた時（手元に何も無い時）：1大会ずつと、全大会まとめての両方を同時に始め、先にそろった方で表示する。
+  // 1大会ずつだけだと、45件のうち1件でも返事が遅いと画面全体が待たされる
+  const byLeague = fetchNearByLeague();
+  const byDay = (async () => {
+    const day = off => new Date(Date.now() + off * 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+    const days = await Promise.all([-1, 0, 1].map(o => fetchAllDay(day(o), { retries: 1 })));
+    // 1大会ずつの方が先に届いた大会は、そのまま使う
+    for (const lg of SCHEDULE_LEAGUES) if (!lastSchedByLeague[lg.code]) lastSchedByLeague[lg.code] = days.flatMap(d => d[lg.code] || []);
+    return assembleMatches();
+  })();
+  return new Promise((res, rej) => {
+    byLeague.then(res, e => byDay.then(res, () => rej(e)));   // 両方だめな時だけ、読み込めなかったと出す
+    byDay.then(res, () => {});
+  });
+}
+async function fetchNearByLeague() {
   const dayStr = off => {
     const d = new Date(); d.setUTCDate(d.getUTCDate() + off);
     return d.toISOString().slice(0,10).replace(/-/g,'');
@@ -2209,6 +2226,24 @@ async function fetchSchedule() {
 }
 
 const NEAR_CONCURRENCY = 12;
+// 1日分を全大会まとめて1回で取る（1大会ずつだと初回に165回の通信になり、そろうまで8〜10秒かかった。2026-12-28）。
+// 大会は uid の「l:番号」で見分ける。返り値は { 大会コード: [試合…] }。範囲指定(from-to)はここでも400になる
+const SCHED_LEAGUE_ID = { 606: 'fifa.world', 700: 'eng.1', 3920: 'eng.league_cup', 740: 'esp.1', 3951: 'esp.copa_del_rey', 720: 'ger.1', 3954: 'ger.dfb_pokal',
+  730: 'ita.1', 3956: 'ita.coppa_italia', 710: 'fra.1', 3952: 'fra.coupe_de_france', 775: 'uefa.champions', 776: 'uefa.europa', 20296: 'uefa.europa.conf', 2395: 'uefa.nations', 3922: 'fifa.friendly' };
+async function fetchAllDay(day, opt) {
+  const ids = Object.values(SCHED_LEAGUE_ID);
+  if (!SCHEDULE_LEAGUES.every(l => ids.includes(l.code))) throw new Error('league id');   // 大会を足して番号を書き忘れた時は、1大会ずつの取り方に戻る
+  const d = await fetchJson(`${ESPN_SCHED}/all/scoreboard?dates=${day}&limit=1000&lang=ja&region=jp`, opt);
+  if (!Array.isArray(d.events)) throw new Error('no events');
+  const out = {};
+  for (const ev of d.events) {
+    const code = SCHED_LEAGUE_ID[ev.uid?.match(/~l:(\d+)/)?.[1]];
+    const lg = code && SCHEDULE_LEAGUES.find(l => l.code === code);
+    const m = lg && parseEvent(ev, lg);
+    if (m) (out[code] = out[code] || []).push(m);
+  }
+  return out;
+}
 function schedUrl(lg, q) { return `${ESPN_SCHED}/${lg.code}/scoreboard?${q}limit=100&lang=ja&region=jp`; }
 
 // 先の日程(UTCで+2〜+8日)と、おととい(-2日)。変わりにくいので10分に1回だけ、裏で取得する。取得したら true
@@ -2221,15 +2256,23 @@ async function fetchFarDays() {
     const d = new Date(); d.setUTCDate(d.getUTCDate() + off);
     return d.toISOString().slice(0,10).replace(/-/g,'');
   };
-  const jobs = SCHEDULE_LEAGUES.flatMap(lg => [-2, 2, 3, 4, 5, 6, 7, 8].map(o => ({ lg, url: schedUrl(lg, `dates=${dayStr(o)}&`) })));
+  // 1日ずつ全大会まとめて取る。取れなかった日だけ、1大会ずつ取り直す
+  const farNew = {}, missed = [];
+  let ok = false;
+  await mapPool([2, 3, 4, 5, 6, 7, 8, -2], 4, async o => {
+    try {
+      const day = await fetchAllDay(dayStr(o), { retries: 1, fresh: false });
+      ok = true;
+      for (const lg of SCHEDULE_LEAGUES) (farNew[lg.code] = farNew[lg.code] || []).push(...(day[lg.code] || []));
+    } catch { missed.push(o); }
+  });
+  const jobs = SCHEDULE_LEAGUES.flatMap(lg => missed.map(o => ({ lg, url: schedUrl(lg, `dates=${dayStr(o)}&`) })));
   const results = await mapPool(jobs, FETCH_CONCURRENCY, async ({ lg, url }) => {
     try {
       const d = await fetchJson(url, { fresh: false });   // 未来の予定はキャッシュ利用でよい（速い）
       return { code: lg.code, evs: (d.events || []).map(ev => parseEvent(ev, lg)).filter(Boolean) };
     } catch { return { code: lg.code, evs: null }; }
   });
-  const farNew = {};
-  let ok = false;
   for (const { code, evs } of results) {
     if (evs === null) continue;
     ok = true;
@@ -2296,10 +2339,11 @@ function assembleMatches() {
   return Object.values(byId).map(applyMonotonic);
 }
 
-// 試合の「進み具合」比較: 状態(pre<in<post) → 経過分(clock)。古い応答による後戻りを防ぐ
+// 試合の「進み具合」比較: 状態(pre<in<post) → 前後半(period) → 経過分(clock) → ハーフタイム。古い応答による後戻りを防ぐ
 const STATE_RANK = { pre: 0, in: 1, post: 2 };
-function clockMins(e) { const m = String(e.clock || '').match(/\d+/); return m ? parseInt(m[0], 10) : 0; }
-function advKey(e) { return [STATE_RANK[e.state] ?? 0, clockMins(e)]; }
+// 追加時間の「+3」も比べる（90だけで比べると、90'+3' が古い応答の 90'+1' に戻った。2026-12-28）
+function clockMins(e) { const m = String(e.clock || '').match(/(\d+)\D*(\d+)?/); return m ? parseInt(m[1], 10) + (parseInt(m[2], 10) || 0) / 100 : 0; }
+function advKey(e) { return [STATE_RANK[e.state] ?? 0, e.state === 'in' ? (e.period || 0) : 0, clockMins(e), e.half ? 1 : 0]; }   // 前半→ハーフタイム→後半の順。後半は 45'+3' より後
 function moreAdvanced(a, b) {
   const ka = advKey(a), kb = advKey(b);
   for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] > kb[i];
