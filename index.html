@@ -485,7 +485,12 @@
     .cr-tab { flex: 1 0 auto; padding: 10px 14px; border: none; border-bottom: 3px solid transparent; background: none; color: #64748b; font: inherit; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .cr-tab.on { color: #0f172a; border-bottom-color: #1e3a8a; }
     .cr-log td { text-align: center; padding-left: 2px; padding-right: 2px; }
-    .cr-log td.cr-yr { font-weight: 700; color: #0f172a; }
+    /* 年＝青、試合数＝黒、得点＝緑、アシスト＝紫（2026-12-28 ユーザー指定：得点とアシストは色を分け、試合数は黒）。0は薄くして、記録のある数字を目立たせる */
+    .cr-log td { font-weight: 700; }
+    .cr-log td.cr-yr { color: #1d6fd8; }
+    .cr-log td.cr-gl { color: #15803d; font-weight: 800; }
+    .cr-log td.cr-as { color: #9333ea; font-weight: 800; }
+    .cr-log td.cr-0 { color: #7c8aa0; font-weight: 400; }
     .cr-card { display: inline-block; width: 10px; height: 14px; border-radius: 2px; vertical-align: -2px; }
     .cr-card.y { background: #facc15; }
     .cr-card.r { background: #ef4444; }
@@ -4609,7 +4614,7 @@ function careerHtml(st, retired) {
   else if (t.comps) body = t.comps.length ? t.comps.map(cp => `<h4 class="pl-sub-h">${esc(cp.name)}</h4>
       <div class="sn-box"><table class="sn-log cr-log"><colgroup><col style="width:25%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:10.5%"><col style="width:10.5%"></colgroup>
       <thead><tr><th>${ja ? '年' : 'Season'}</th><th>${ja ? '試合数' : 'Matches'}</th><th>${ja ? '得点' : 'Goals'}</th><th>${ja ? 'アシスト' : 'Assists'}</th><th><i class="cr-card y" title="${ja ? '警告' : 'Yellow cards'}"></i></th><th><i class="cr-card r" title="${ja ? '退場' : 'Red cards'}"></i></th></tr></thead>
-      <tbody>${cp.rows.map(r => `<tr><td class="cr-yr">${esc(careerYear(cp.lg, r.y))}</td><td>${f(r.apps)}</td><td>${f(r.g)}</td><td>${f(r.a)}</td><td><span${r.yc > 0 ? ' class="sn-yc"' : ''}>${f(r.yc)}</span></td><td><span${r.rc > 0 ? ' class="sn-rc"' : ''}>${f(r.rc)}</span></td></tr>`).join('')}</tbody></table></div>`).join('')
+      <tbody>${cp.rows.map(r => `<tr><td class="cr-yr">${esc(careerYear(cp.lg, r.y))}</td><td>${f(r.apps)}</td><td class="${r.g > 0 ? 'cr-gl' : 'cr-0'}">${f(r.g)}</td><td class="${r.a > 0 ? 'cr-as' : 'cr-0'}">${f(r.a)}</td><td${r.yc > 0 ? '' : ' class="cr-0"'}><span${r.yc > 0 ? ' class="sn-yc"' : ''}>${f(r.yc)}</span></td><td${r.rc > 0 ? '' : ' class="cr-0"'}><span${r.rc > 0 ? ' class="sn-rc"' : ''}>${f(r.rc)}</span></td></tr>`).join('')}</tbody></table></div>`).join('')
     : `<div class="pl-err">${ja ? '出場記録はありません' : 'No appearances'}</div>`;
   return `<div class="pl-sec">${title}<div class="cr-tabs">${tabs}</div>${body}</div>`;
 }
