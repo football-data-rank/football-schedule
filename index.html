@@ -434,6 +434,13 @@
     .pl-prof-row:first-child { border-top: none; padding-top: 2px; }
     .pl-prof-row span { font-size: 13px; color: #64748b; }
     .pl-prof-row b { font-size: 15px; font-weight: 700; color: #0f172a; text-align: right; }
+    /* 日本語の生年月日：長くて言葉の途中で折り返すので、かっこの空きを詰めて1行に収める */
+    .pl-prof-row.dob { gap: 6px; white-space: nowrap; }
+    .pl-prof-row.dob span { font-size: 12px; }
+    .pl-prof-row.dob b { font-size: 13.5px; letter-spacing: -.02em; }
+    .pl-prof-row.dob i { font-style: normal; }
+    .pl-prof-row.dob i:first-of-type { margin-left: -.45em; }
+    .pl-prof-row.dob i:last-of-type { margin-right: -.45em; }
     .pl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .pl-log th, .pl-log td { padding-left: 5px; padding-right: 5px; }
     .pl-tile { background: #f4f6fa; border-radius: 12px; padding: 11px 10px 12px; min-width: 0; }
@@ -563,9 +570,14 @@
     .stnd-l   { color: #ef4444; font-weight: 700; }
     .stnd-pts { width: 42px; text-align: center; font-size: 14px; font-weight: 800; color: var(--indigo); font-variant-numeric: tabular-nums; }
     /* 直近5試合：左が古く右が新しい。後から埋めるので幅を先に取っておく */
-    .tbl.stnd .stnd-form { width: 108px; min-width: 108px; padding-left: 8px; padding-right: 8px; text-align: center; white-space: nowrap; line-height: 0; }
+    .tbl.stnd .stnd-form { width: 108px; min-width: 108px; padding-left: 8px; padding-right: 8px; text-align: right; white-space: nowrap; line-height: 0; }
     .tbl.stnd th.stnd-form { line-height: inherit; }
-    .fm { display: inline-block; width: 16px; height: 16px; margin: 0 1px; vertical-align: middle; background: center / 16px no-repeat; }
+    .stnd-form .fh { display: flex; justify-content: space-between; align-items: baseline; }
+    .stnd-form .fh b { font-size: 9px; letter-spacing: 0; color: #4f46e5; }
+    .fm { display: inline-block; width: 14px; height: 14px; margin: 0 1px; vertical-align: middle; background: center / contain no-repeat; }
+    /* 右端＝最新の試合。大きくして下線を付け、見出しの「最新」の真下に置く */
+    .fm:last-child { position: relative; width: 18px; height: 18px; margin-left: 4px; }
+    .fm:last-child::after { content: ''; position: absolute; left: 1px; right: 1px; bottom: -4px; height: 2px; border-radius: 1px; background: #4f46e5; }
     .fm.W { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%2316a34a'/%3E%3Cpath d='M4.6 8.3 7 10.7l4.5-5' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
     .fm.L { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23dc2626'/%3E%3Cpath d='M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
     .fm.D { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%2394a3b8'/%3E%3Cpath d='M5 8h6' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
@@ -1057,6 +1069,7 @@ const T = {
   gaCol:       LANG==='ja' ? '失'                   : 'GA',
   gdCol:       LANG==='ja' ? '差'                   : 'GD',
   formCol:     LANG==='ja' ? '直近5試合'            : 'Last 5',
+  formNew:     LANG==='ja' ? '最新'                 : 'Latest',
   goals:       LANG==='ja' ? '得点'                 : 'Goals',
   assists:     LANG==='ja' ? 'アシスト'             : 'Assists',
   player:      LANG==='ja' ? '選手'                 : 'Player',
@@ -2965,7 +2978,7 @@ function buildStandingsHtml(entries, lname, subtitle) {
         <th class="c">${T.pCol}</th><th class="c">${T.wCol}</th><th class="c">${T.dCol}</th><th class="c">${T.lCol}</th>
         <th class="c">${T.gfCol}</th><th class="c">${T.gaCol}</th>
         <th class="c">${T.gdCol}</th>
-        <th class="c stnd-form">${T.formCol}</th>
+        <th class="c stnd-form"><span class="fh"><span>${T.formCol}</span><b>${T.formNew}</b></span></th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>
@@ -4157,7 +4170,7 @@ function fetchPlayerParts(id, lg, tidHint, onPart) {
       nameEn: a.displayName || a.fullName || '', jersey: a.jersey || '', pos: POS_ABBR[pos] || a.position?.abbreviation || '',
       nat: a.citizenship || '', dob: a.dateOfBirth ? a.dateOfBirth.slice(0, 10) : '', age: a.age ?? null,
       height: a.height ? Math.round(a.height * 2.54) : null, weight: a.weight ? Math.round(a.weight * 0.4536) : null,
-      tid: extractId(a.team?.$ref, 'teams'),
+      tid: extractId(a.team?.$ref, 'teams'), inactive: a.status?.name === 'Inactive',
     };
     onPart({ prof });
     return prof;
@@ -4379,6 +4392,7 @@ function renderPlayerPage(st) {
   if (prof) {
     const nat = prof.nat ? (ja ? (NATIONAL_TEAMS_JA[prof.nat] || teamNameJa(prof.nat)) : prof.nat) : '-';
     let dob = '-';
+    const tight = t => t.replace(/[（）]/g, '<i>$&</i>');
     if (prof.dob) {
       const [y, mo, da] = prof.dob.split('-').map(Number);
       dob = ja ? `${y}年${mo}月${da}日` : new Date(Date.UTC(y, mo - 1, da)).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
@@ -4387,7 +4401,7 @@ function renderPlayerPage(st) {
     const hw = `${prof.height ? prof.height + 'cm' : '-'} / ${prof.weight ? prof.weight + 'kg' : '-'}`;
     profHtml = `<div class="pl-prof">
         <div class="pl-prof-row"><span>${ja ? '国籍' : 'Nationality'}</span><b>${esc(nat)}</b></div>
-        <div class="pl-prof-row"><span>${ja ? '生年月日（満年齢）' : 'Born (age)'}</span><b>${esc(dob)}</b></div>
+        <div class="pl-prof-row${ja ? ' dob' : ''}"><span>${ja ? tight('生年月日（満年齢）') : 'Born (age)'}</span><b>${ja ? tight(esc(dob)) : esc(dob)}</b></div>
         <div class="pl-prof-row"><span>${ja ? '身長／体重' : 'Height / Weight'}</span><b>${esc(hw)}</b></div>
       </div>`;
   } else if (st.done) profHtml = `<div class="pl-err">${T.failed}</div>`;
@@ -4452,13 +4466,15 @@ function renderPlayerPage(st) {
   const put = (id, html) => { const el = document.getElementById(id); if (el && el._h !== html) { el.innerHTML = html; el._h = html; } };
   put('plHero', hero);
   put('plProf', `<div class="pl-sec">${head('PROFILE', 'プロフィール')}${profHtml}</div>`);
-  put('plSeason', `<div class="pl-sec">${head('SEASON STATS', 'シーズン成績')}
+  const retired = isRetired(st);
+  const unsure = !st.tid && !st.prof && !st.done && lastLogYear[st.id] == null;   // 検索から開いた直後で、現役かまだ分からない（一瞬出て消えるのを防ぐ）
+  put('plSeason', retired || unsure ? '' : `<div class="pl-sec">${head('SEASON STATS', 'シーズン成績')}
       <h4 class="pl-sub-h">${ja ? '個人成績' : 'Player stats'}</h4>${seasonHtml}
       ${triviaHtml(st)}
       ${cmpHtml(st)}
     </div>
     <div class="pl-sec">${ja ? `<span class="pl-ov">MATCH LOG</span><h3 class="pl-sec-h">${esc(lgName)}の成績</h3>` : `<h3 class="pl-sec-h">${esc(lgName)} match log</h3>`}${logHtml}</div>`);
-  put('plCareer', careerHtml(st));
+  put('plCareer', careerHtml(st, retired));
   const crTabs = wrap.querySelector('.cr-tabs');
   if (crTabs) crTabs.scrollLeft = crX;
   const crT = st.career?.teams?.find(x => x.tid === st.career.tab);
@@ -4504,12 +4520,23 @@ const careerTeamName = (name, national) => {
   // 辞書に無いチームは、崩れた自動カタカナにせず英語のまま
   return (national && NATIONAL_TEAMS_JA[name]) || nameOverrides.teams[name] || TEAM_NAMES_JA[name] || TEAM_NAMES_JA[name.replace(/\s+FC$/i, '').trim()] || name;
 };
+/* 引退した選手：今季の成績と試合一覧は出さず、過去の成績だけを出す（2026-12-28 ユーザー指定）。
+   最後の記録の年で見分ける。昨季が最後か、年が分からない時は、ESPNの「Inactive」の印を見る（印は引退した選手に付いていないことがある。例：ロナウジーニョ）。
+   今季に1試合でも出ていれば必ず出す */
+const lastLogYear = {};   // 選手ID → 出場記録のある一番新しい年
+const noteLastYear = (id, log) => { const y = (log?.entries || []).map(e => +(e.season?.$ref?.match(/seasons\/(\d+)/)?.[1] || 0)); if (y.length) lastLogYear[id] = Math.max(...y); };
+function isRetired(st) {
+  if (st.season?.apps > 0 || (st.rows || []).some(r => r.p && (r.p.min > 0 || r.p.start || r.p.sub))) return false;
+  const y = lastLogYear[st.id], now = currentSeason();
+  return y == null || y === now - 1 ? !!st.prof?.inactive : y < now;
+}
 async function loadCareer(st) {
   const j = u => fetchJson(u, { retries: 1, fresh: false }).catch(() => null);
   let c = careerMem[st.id];
   if (!c) {
     const [log, info] = await Promise.all([j(`${ESPN_CORE}/all/athletes/${st.id}/statisticslog`), j(`${ESPN_COMMON}/athletes/${st.id}/stats`)]);
     if (!log) return;
+    noteLastYear(st.id, log);
     const byTeam = {};
     for (const e of log.entries || []) {
       const [, lg, y] = e.season?.$ref?.match(/leagues\/([^/]+)\/seasons\/(\d+)/) || [];
@@ -4569,9 +4596,11 @@ async function loadCareerTeam(st, t) {
   }
   if (st === curPlayerSt && activePage === 'player') renderPlayerPage(st);
 }
-function careerHtml(st) {
+function careerHtml(st, retired) {
   const c = st.career, ja = LANG === 'ja';
-  if (!c?.teams?.length) return '';
+  const title = ja ? '<span class="pl-ov">CAREER</span><h3 class="pl-sec-h">過去の成績</h3>' : '<h3 class="pl-sec-h">Career stats</h3>';
+  if (!c?.teams?.length) return !retired ? '' : `<div class="pl-sec">${title}${!st.careerDone ? `<div class="pl-wait">${T.loading}</div>`
+    : `<div class="pl-err">${!c ? T.failed : ja ? '出場記録はありません' : 'No appearances'}</div>`}</div>`;
   const t = c.teams.find(x => x.tid === c.tab) || c.teams[0];
   const tabs = c.teams.map(x => `<button class="cr-tab${x === t ? ' on' : ''}" data-tid="${attr(x.tid)}">${esc(x.name)}</button>`).join('');
   const f = v => (v == null ? '-' : v);
@@ -4582,7 +4611,7 @@ function careerHtml(st) {
       <thead><tr><th>${ja ? '年' : 'Season'}</th><th>${ja ? '試合数' : 'Matches'}</th><th>${ja ? '得点' : 'Goals'}</th><th>${ja ? 'アシスト' : 'Assists'}</th><th><i class="cr-card y" title="${ja ? '警告' : 'Yellow cards'}"></i></th><th><i class="cr-card r" title="${ja ? '退場' : 'Red cards'}"></i></th></tr></thead>
       <tbody>${cp.rows.map(r => `<tr><td class="cr-yr">${esc(careerYear(cp.lg, r.y))}</td><td>${f(r.apps)}</td><td>${f(r.g)}</td><td>${f(r.a)}</td><td><span${r.yc > 0 ? ' class="sn-yc"' : ''}>${f(r.yc)}</span></td><td><span${r.rc > 0 ? ' class="sn-rc"' : ''}>${f(r.rc)}</span></td></tr>`).join('')}</tbody></table></div>`).join('')
     : `<div class="pl-err">${ja ? '出場記録はありません' : 'No appearances'}</div>`;
-  return `<div class="pl-sec">${ja ? '<span class="pl-ov">CAREER</span><h3 class="pl-sec-h">過去の成績</h3>' : '<h3 class="pl-sec-h">Career stats</h3>'}<div class="cr-tabs">${tabs}</div>${body}</div>`;
+  return `<div class="pl-sec">${title}<div class="cr-tabs">${tabs}</div>${body}</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.cr-tab');
@@ -4645,7 +4674,7 @@ async function openPlayerPage(id, lg, push = true, hint = {}) {
     Object.assign(st, full, { done: true });
     if (activePage === 'player') renderPlayerPage(st);
     if (full.prof) { playerMem[key] = full; savePlayerStore(key, full); }
-    loadCareer(st).catch(() => {});   // 過去の成績は今季の分が出そろってから取る
+    loadCareer(st).catch(() => {}).then(() => { st.careerDone = true; if (seq === playerSeq && activePage === 'player') renderPlayerPage(st); });   // 過去の成績は今季の分が出そろってから取る
     // 日本語名が未登録なら、得点ランキングと同じくWikipediaで探して差し替える
     const nameEn = full.prof?.nameEn;
     if (LANG === 'ja' && nameEn && playerNameJa(nameEn) === nameEn && !nameOverrides.players[nameEn] && !PLAYER_NAMES_JA[nameEn] && !isMissFresh(nameEn)) {
@@ -4747,7 +4776,7 @@ function renderSearch(q, rows, note) {
 async function runSearch() {
   const ja = LANG === 'ja', q = document.getElementById('searchInput').value.trim(), seq = ++searchSeq;
   clearTimeout(searchT);
-  if (!q) { renderSearch(q, [], ja ? '欧州5大リーグ以外の選手も検索していただけます' : 'Not limited to the top five leagues'); return; }
+  if (!q) { renderSearch(q, [], ja ? '選手の記録を見ることができます' : 'View player stats'); return; }
   const list = await loadPlayers();
   if (seq !== searchSeq) return;
   const hit = searchPlayers(list || [], q), rows = hit.slice(0, SEARCH_MAX);
@@ -4795,6 +4824,7 @@ async function tapPlayer({ pid, lg, tid, name, logo }) {
       const from = activePage;
       const j = u => fetchJson(u, { retries: 0, timeout: 2500, fresh: false }).catch(() => null);
       const [a, log] = await Promise.all([j(`${ESPN_CORE}/all/athletes/${pid}`), j(`${ESPN_CORE}/all/athletes/${pid}/statisticslog`)]);
+      noteLastYear(pid, log);
       if (activePage !== from) return;   // 待っている間に別のページへ移った
       // 登録上の所属は代表チームになっていることがあるので、出場記録の一番新しいリーグとチームを使う
       const def = a?.defaultLeague?.$ref?.match(/leagues\/([^/?]+)/)?.[1] || '';
