@@ -182,7 +182,10 @@
       transition: color .15s, border-color .15s;
       white-space: nowrap;
     }
-    .pnav:hover  { color: #a5b4fc; }
+    .pnav:hover, .pnav.press { color: #a5b4fc; }   /* 押している間は紫、離したらすぐ白（2026-12-30 ユーザー指定。紫は消さない） */
+    @media (hover: none) { .pnav { transition: none; } }   /* スマホでは色をじわっと変えない */
+    /* 縮尺を固定して width=device-width でなくなると、iPhoneは押すたびに「2回押して拡大」を待つ（約0.35秒）。その待ちをなくす。指で広げる拡大はそのまま使える */
+    * { touch-action: manipulation; }
     /* 選手名検索：メニューの右端のボタン。押すとメニューの段が検索窓になる */
     #searchBtn { margin-left: auto; align-self: center; flex-shrink: 0; }
     #searchBar { display: none; flex: 1; align-items: center; gap: 8px; min-width: 0; }
@@ -2554,7 +2557,10 @@ function scheduleRow(m) {
 // 文字数での決め打ちは、端末ごとに文字の大きさ（iPhoneの拡大率やフォント）が違うため当てにならない。
 //   正式名 → 公式短縮名 → 横幅を詰める（英字の「半角化」＝日本語の半角カナと同じ発想）
 //   「…」で切らない。"MUN" のような略号は誰のことか分からないので使わない
+let _fitDirty = true;   // 日程を隠している間に中身や幅が変わった（次に出した時に測り直す）
 function fitSchedNames() {
+  if (document.getElementById('schedulePage').style.display === 'none') { _fitDirty = true; return; }
+  _fitDirty = false;
   const over = el => el.scrollWidth > el.clientWidth + 1;
   // 文字の横幅だけを圧縮して列にぴったり収める。minRatio より細くなる場合は false（次の手へ）
   const squeeze = (el, minRatio) => {
@@ -2598,7 +2604,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitS
 if (document.fonts && document.fonts.addEventListener) {
   document.fonts.addEventListener('loadingdone', () => { fitSchedNames(); pinStandingsCols(); });
 }
-function refitSoon() { [300, 1200, 3000].forEach(ms => setTimeout(() => { fitSchedNames(); pinStandingsCols(); }, ms)); }
+function refitSoon() { [300, 1200, 3000].forEach(ms => setTimeout(() => { if (activePage === 'schedule') fitSchedNames(); pinStandingsCols(); }, ms)); }
 // 試合日程ページだけの縮尺（英語表示）：2026-08-28〜09-19の版は、英語の長いクラブ名で表が約510pxに広がり、
 // iPhoneのSafariがページ全体を自動で縮小していた（幅320pxで約63%・1画面約12試合）。その見た目を意図的に再現する。
 // 日程ページの中身を「幅420px」で組み立て、実際の画面幅まで縮小する。ヘッダー・順位表・得点ランキングは対象外。
@@ -3308,14 +3314,18 @@ async function loadStandings(code, showLoader = true) {
   if (CUP_KO_CODES.has(code)) { await loadCupPage(code, showLoader); return; }
   document.getElementById('cupSubFilter').style.display = 'none';   // 国内リーグでは段ごと消す（場所だけ残すと上に空白ができる。2026-11-30 ユーザー指示）
   const wrap = document.getElementById('standingsWrap');
-  if (standingsCache[code]) { renderStandings(standingsCache[code], code); return; }
-  if (showLoader) showStandTableLoading(code, '📊');
+  if (standingsCache[code]) {
+    renderStandings(standingsCache[code], code);
+    const at = standWarmAt[code]; delete standWarmAt[code];
+    if (!at || Date.now() - at < 120_000) return;
+  } else if (showLoader) showStandTableLoading(code, '📊');
   try {
     const data = await fetchStandings(code);
     standingsCache[code] = parseStandings(data);
     if (activeStandCode === code) renderStandings(standingsCache[code], code);
     prefetchStandings();
   } catch(e) {
+    if (standingsCache[code]) return;   // 先に読んだ分を表示中なら、そのまま出しておく
     if (activeStandCode === code) wrap.innerHTML = `<div class="state"><span class="ico">⚠️</span>${T.failed}: ${esc(e.message)}</div>`;
   }
 }
@@ -5342,10 +5352,25 @@ function showPage(page) {
   if (page==='standings' && (!standingsCache[activeStandCode] || shownStandCode !== activeStandCode))   loadStandings(activeStandCode);
   if (page==='scorers'   && (!scorersCache[activeScorersCode] || shownScorersCode !== activeScorersCode)) loadScorers(activeScorersCode);
   if (page==='edit') initEditPage();
-  if (page==='schedule') { fixSchedHeight(); fitSchedNames(); }   // 非表示中に更新された分を測り直す（高さが0のままだと、戻った時に見ていた位置へ動けない）
+  if (page==='schedule') { fixSchedHeight(); if (_fitDirty) fitSchedNames(); }   // 非表示中に更新された分を測り直す（高さが0のままだと、戻った時に見ていた位置へ動けない）
   if (page==='standings') pinStandingsCols();
 }
-document.querySelectorAll('.pnav').forEach(btn => { btn.onclick = () => showPage(btn.dataset.page); });
+document.querySelectorAll('.pnav').forEach(btn => {
+  btn.onclick = () => showPage(btn.dataset.page);
+  // 指が触れたらすぐ紫。離した後は、切り替わって白になるまで紫のまま（灰色に戻って見えないように少し後で外す）
+  btn.addEventListener('touchstart', () => btn.classList.add('press'), { passive: true });
+  btn.addEventListener('touchend', () => setTimeout(() => btn.classList.remove('press'), 300));
+  btn.addEventListener('touchcancel', () => btn.classList.remove('press'));
+});
+// 順位表と得点ランキングを、開かれる前に1つずつ読んでおく（初めて押した時も待たせない）
+const standWarmAt = {};   // 先に読んだ順位表の時刻。開いた時に2分以上たっていたら、出した後で取り直す
+setTimeout(async () => {
+  const c = activeStandCode;
+  if (!standingsCache[c] && !CUP_KO_CODES.has(c)) {
+    try { const d = await fetchStandings(c); if (!standingsCache[c]) { standingsCache[c] = parseStandings(d); standWarmAt[c] = Date.now(); } } catch {}
+  }
+  if (!scorersCache[activeScorersCode]) fetchScorersOnce(activeScorersCode).catch(() => {});
+}, 2000);
 
 /* ════════════════════════════════════════
    時計・更新表示
